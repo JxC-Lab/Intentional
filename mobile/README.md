@@ -15,7 +15,9 @@ cp .env.example .env.local   # facultatif
 npx expo start               # i = iOS, a = Android, w = web
 ```
 
-L'app utilise des modules natifs (cartes, contacts, SecureStore) : sur téléphone, il faut un **development build** (`npx expo run:ios|android` ou `eas build --profile development`) plutôt qu'Expo Go.
+Sur téléphone, le plus simple est **Expo Go** (App Store / Play Store), dans sa version compatible avec le SDK 57 : tous les modules natifs utilisés (cartes, contacts, localisation, SecureStore, expo-image, expo-crypto) y sont inclus. Même Wi-Fi que l'ordinateur, puis scanne le QR code affiché par `npx expo start` (appareil photo sur iOS, app Expo Go sur Android). Si les réseaux diffèrent : `npx expo start --tunnel`.
+
+Si Expo Go refuse le projet (version de SDK différente), passe par un **development build** : `npx expo run:ios` (Mac + Xcode), `npx expo run:android` (Android Studio), ou `npx eas-cli@latest build --profile development --platform android` (compte Expo, APK à installer). Dans un development build Android, la carte demande une clé Google Maps (`android.config.googleMaps.apiKey` dans `app.json`).
 
 Mode démo : n'importe quel numéro, puis n'importe quel code à 6 chiffres. Le code de la boîte #Ensemble est `ENSEMBLE-2026`.
 
