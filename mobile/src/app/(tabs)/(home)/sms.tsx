@@ -45,8 +45,9 @@ export default function SmsInvite() {
   const last = index >= outbox.names.length - 1
 
   const send = async () => {
-    const res = await Share.share({ message })
-    if (res.action === Share.dismissedAction) return
+    // Some browsers refuse Web Share; the invite link already exists, so move on either way.
+    const res = await Share.share({ message }).catch(() => null)
+    if (res?.action === Share.dismissedAction) return
     if (last) done()
     else setIndex(index + 1)
   }

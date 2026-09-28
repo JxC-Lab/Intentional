@@ -38,7 +38,7 @@ export default function Profile() {
   const exportData = async () => {
     const json = JSON.stringify(await api.exportMe(), null, 2)
     setExportInfo(t(strings.profile.exported, { size: Math.ceil(json.length / 1024) }))
-    await Share.share({ message: json, title: 'intentional-export.json' })
+    await Share.share({ message: json, title: 'intentional-export.json' }).catch(() => {})
   }
   const deleteAccount = () =>
     Alert.alert(strings.profile.deleteAccount, strings.profile.deleteConfirm, [

@@ -1,5 +1,10 @@
-import { Montserrat_400Regular, Montserrat_500Medium, Montserrat_600SemiBold, Montserrat_700Bold, useFonts } from '@expo-google-fonts/montserrat'
+// Per-weight imports: the package index bundles all 18 Montserrat files; the app uses 4.
+import { Montserrat_400Regular } from '@expo-google-fonts/montserrat/400Regular'
+import { Montserrat_500Medium } from '@expo-google-fonts/montserrat/500Medium'
+import { Montserrat_600SemiBold } from '@expo-google-fonts/montserrat/600SemiBold'
+import { Montserrat_700Bold } from '@expo-google-fonts/montserrat/700Bold'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { useFonts } from 'expo-font'
 import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { StatusBar } from 'expo-status-bar'

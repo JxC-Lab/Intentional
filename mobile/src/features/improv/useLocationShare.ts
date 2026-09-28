@@ -1,14 +1,17 @@
 import * as Location from 'expo-location'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { api } from '@/api'
+import { api, isMockApi } from '@/api'
 import type { LocationShare, LocationUpdate } from '@/api/types'
-import type { LatLng } from '@/lib/geo'
+import { LILLE_GRAND_PLACE, type LatLng } from '@/lib/geo'
 
 /** §8.2: send the position every 10–30 s, or on moves of more than 50 m. */
 const SEND_EVERY_MS = 15_000
 const SEND_EVERY_M = 50
 
 export type Place = { position: LatLng; name: string | null; area: string | null }
+
+/** Demo mode only: where to stand when the device refuses location (the mockup's Brasserie du Nord). */
+const DEMO_PLACE: Place = { position: LILLE_GRAND_PLACE, name: 'Brasserie du Nord', area: 'Lille, Grand-Place' }
 
 /** Foreground location only ("pendant l'utilisation", §8.6). */
 export function useCurrentPlace() {
@@ -17,7 +20,7 @@ export function useCurrentPlace() {
     let cancelled = false
     void (async () => {
       const perm = await Location.requestForegroundPermissionsAsync()
-      if (!perm.granted) return !cancelled && setState({ status: 'denied' })
+      if (!perm.granted) return !cancelled && setState(isMockApi ? { status: 'ready', place: DEMO_PLACE } : { status: 'denied' })
       const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced })
       const position = { lat: pos.coords.latitude, lng: pos.coords.longitude }
       const [addr] = await Location.reverseGeocodeAsync({ latitude: position.lat, longitude: position.lng }).catch(() => [])
@@ -26,7 +29,7 @@ export function useCurrentPlace() {
         status: 'ready',
         place: { position, name: addr?.name ?? addr?.street ?? null, area: [addr?.city, addr?.district].filter(Boolean).join(', ') || null },
       })
-    })().catch(() => !cancelled && setState({ status: 'denied' }))
+    })().catch(() => !cancelled && setState(isMockApi ? { status: 'ready', place: DEMO_PLACE } : { status: 'denied' }))
     return () => {
       cancelled = true
     }
