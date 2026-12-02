@@ -52,54 +52,83 @@ input{font-family:inherit}
         <span style="display:flex;gap:5px;align-items:center"><span style="width:17px;height:10px;border-radius:2px;background:#111"></span><span style="width:24px;height:11px;border-radius:3px;border:1.5px solid #111;padding:1px"><span style="display:block;width:80%;height:100%;background:#111;border-radius:1px"></span></span></span>
       </div>
       <sc-if value="{{ homeHeader }}" hint-placeholder-val="{{ true }}">
-        <div style="position:absolute;top:0;left:0;right:0;height:108px;background:#fff;z-index:10;display:flex;align-items:flex-end;padding:0 20px 14px 24px;gap:14px">
-          <button onClick="{{ goList }}" style="border:none;background:none;padding:0 0 4px;font-size:19px;font-weight:500;color:#E8421E;border-bottom:3px solid #E8421E;white-space:nowrap">Mes hangout</button>
-          <button onClick="{{ goDiscover }}" style="border:none;background:none;padding:0 0 7px;font-size:12px;font-weight:500;color:#E8421E;white-space:nowrap">Mes évènements</button>
-          <div style="flex:1"></div>
-          <button onClick="{{ goCreate }}" style="border:none;background:none;padding:0 0 4px;color:#E8421E"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"></path></svg></button>
-          <button onClick="{{ openNotif }}" style="border:none;background:none;padding:0 0 6px;position:relative"><svg width="26" height="22" viewBox="0 0 24 20" fill="#E8421E"><path d="M1 13a11 11 0 0 1 22 0z"></path><path d="M8.5 15.2h7a3.5 3.5 0 0 1-7 0z"></path></svg><sc-if value="{{ bellBadge }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);font-size:10px;font-weight:700;color:#E8421E;display:flex;align-items:center;justify-content:center">1</span></sc-if></button>
+        <div style="position:absolute;top:0;left:0;right:0;height:108px;background:#fff;z-index:10;display:flex;align-items:center;padding:47px 20px 0;border-bottom:1px solid #EDEAE7">
+          <button onClick="{{ goCreate }}" style="border:none;background:none;padding:0;color:#E8421E;width:40px;display:flex"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M4 12h16"></path></svg></button>
+          <button onClick="{{ goHome }}" style="flex:1;border:none;background:none;padding:0;font-size:21px;font-weight:700;letter-spacing:-.02em;color:#E8421E;text-align:center">intentional</button>
+          <div style="display:flex;align-items:center;gap:14px">
+            <button onClick="{{ goAgenda }}" style="border:none;background:none;padding:0;display:flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8421E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg></button>
+            <button onClick="{{ openNotif }}" style="border:none;background:none;padding:0;position:relative;display:flex"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8421E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"></path><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"></path></svg><sc-if value="{{ notifBadge }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;top:0;right:1px;width:7px;height:7px;border-radius:4px;background:#E8421E;border:1.5px solid #fff"></span></sc-if></button>
+            <button onClick="{{ goProfile }}" style="border:none;padding:0;width:38px;height:38px;border-radius:19px;background:#ccc url(img/dan.png) center/cover;box-shadow:0 0 0 2px #FDF3DC"></button>
+          </div>
         </div>
       </sc-if>
       <sc-if value="{{ is.invite }}" hint-placeholder-val="{{ true }}">
-        <div data-screen-label="Invitation reçue" style="position:absolute;inset:108px 0 0;overflow:auto;padding:36px 46px 110px">
-          <div style="display:flex;align-items:center;gap:8px;margin-left:24px;margin-bottom:8px">
-            <span style="font-size:22px;font-weight:500;color:#E8421E">Chloé t'invite</span>
-            <span style="width:18px;height:18px;border-radius:9px;background:#E8421E;display:flex;align-items:center;justify-content:center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"></path></svg></span>
+        <div data-screen-label="Accueil" style="position:absolute;inset:108px 0 0;overflow:auto;padding:22px 18px 120px">
+          <div style="display:flex;justify-content:center;margin-bottom:22px">
+            <div style="display:flex;background:#FDF3DC;border-radius:24px;padding:5px;gap:2px">
+              <button onClick="{{ tabHangout }}" style="border:none;border-radius:20px;padding:9px 26px;font-size:14px;font-weight:700;background:{{ seg.h.bg }};color:{{ seg.h.fg }};box-shadow:{{ seg.h.sh }}">Hangout</button>
+              <button onClick="{{ tabEvents }}" style="border:none;border-radius:20px;padding:9px 26px;font-size:14px;font-weight:700;background:{{ seg.e.bg }};color:{{ seg.e.fg }};box-shadow:{{ seg.e.sh }}">Évènements</button>
+            </div>
           </div>
-          <div style="background:#E8421E;border-radius:32px;overflow:hidden;box-shadow:0 10px 30px rgba(232,66,30,.25)">
-            <div style="position:relative;height:158px;border-radius:32px;overflow:hidden;background:#333 url(img/diner.png) center/cover">
-              <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35),rgba(0,0,0,0) 45%,rgba(0,0,0,.35))"></div>
-              <div style="position:absolute;left:24px;top:10px;font-size:22px;font-weight:700;color:#fff">Wanna Hangout ?</div>
-              <div style="position:absolute;left:24px;bottom:12px;font-size:17px;font-weight:500;color:#fff">Hangout diner</div>
+          <sc-if value="{{ showUpcoming }}" hint-placeholder-val="{{ true }}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 2px">
+              <span style="font-size:12px;font-weight:700;letter-spacing:.06em;color:#B5B5B5">À VENIR · {{ upcomingCount }}</span>
+              <button onClick="{{ goList }}" style="border:none;background:none;padding:0;font-size:12px;font-weight:600;color:#E8421E">Voir tout ›</button>
             </div>
-            <div style="padding:14px 24px 26px;color:#FDF3DC">
-              <div style="display:flex;align-items:center;gap:10px">
-                <div style="width:38px;height:38px;border-radius:19px;background:#ccc url(img/chloe.png) center/cover"></div>
-                <div><div style="font-size:17px;font-weight:500;color:#fff">Chloé Shanone</div><div style="font-size:10px;font-weight:500;color:#fff">Cercle intime</div></div>
-              </div>
-              <div style="display:flex;gap:10px;margin-top:14px">
-                <div style="flex:1;display:flex;flex-direction:column;gap:9px;font-size:12px;color:#fff">
-                  <div style="display:flex;gap:6px;align-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>Salad &amp; Co, Lille</div>
-                  <div style="display:flex;gap:6px;align-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M6 2h8l6 6v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z"></path></svg>Dim 6 Juil. <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>18:00</div>
-                  <div style="display:flex;gap:6px;align-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle></svg>2 participants</div>
-                </div>
-                <button onClick="{{ goDetail }}" style="border:none;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;color:#FDF3DC;font-size:9px;font-weight:600;padding:0">
-                  <svg width="54" height="54" viewBox="0 0 24 24" fill="#FDF3DC"><path d="M3 21l6-5 12 5-4-9z"></path><circle cx="8" cy="7" r="5"></circle><circle cx="8" cy="7" r="2" fill="#E8421E"></circle></svg>Clic to map</button>
-              </div>
-              <div style="display:inline-block;margin-top:16px;background:#E7E6EB;color:#111;font-size:11px;font-weight:500;padding:9px 14px;border-radius:16px 16px 16px 4px">Ça faisait longtemps !</div>
-              <sc-if value="{{ inviteOpen }}" hint-placeholder-val="{{ true }}">
-                <div style="display:flex;justify-content:space-between;margin-top:22px">
-                  <button onClick="{{ decline }}" style="border:none;background:#FDF3DC;color:#E8421E;font-size:18px;font-weight:500;padding:3px 14px;border-radius:16px">Indisponible</button>
-                  <button onClick="{{ accept }}" style="border:none;background:#fff;color:#E8421E;font-size:18px;font-weight:500;padding:3px 16px;border-radius:16px">Accepter</button>
-                </div>
-              </sc-if>
-              <sc-if value="{{ inviteDone }}" hint-placeholder-val="{{ false }}">
-                <div style="margin-top:22px;display:flex;justify-content:space-between;align-items:center;gap:8px">
-                  <span style="font-size:14px;font-weight:600;color:#fff">{{ inviteMsg }}</span>
-                  <button onClick="{{ goList }}" style="border:none;background:#fff;color:#E8421E;font-size:12px;font-weight:600;padding:8px 14px;border-radius:16px">Mes hangouts</button>
-                </div>
-              </sc-if>
+            <div style="display:flex;gap:10px;overflow-x:auto;margin:0 -18px 24px;padding:0 18px 4px;scroll-snap-type:x mandatory;scroll-padding-inline:18px;scrollbar-width:none">
+              <sc-for list="{{ upcoming }}" as="u" hint-placeholder-count="3">
+                <button onClick="{{ goDetail }}" style="flex:0 0 290px;scroll-snap-align:start;border:1px solid #EDEAE7;background:#fff;border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center;text-align:left">
+                  <span style="width:60px;height:60px;border-radius:12px;background:#ccc {{ u.img }} center/cover;flex-shrink:0"></span>
+                  <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+                    <span style="font-size:14px;font-weight:700;color:#111;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ u.title }}</span>
+                    <span style="font-size:11px;font-weight:500;color:#8A8583">{{ u.who }}</span>
+                    <span style="display:flex;gap:5px;align-items:center;font-size:11px;font-weight:600;color:#E8421E;white-space:nowrap;min-width:0"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E8421E" stroke-width="2" style="flex-shrink:0"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg><span style="overflow:hidden;text-overflow:ellipsis">{{ u.when }}</span></span>
+                  </span>
+                  <span style="display:flex;flex-shrink:0">
+                    <sc-for list="{{ u.avatars }}" as="a" hint-placeholder-count="2"><span style="width:26px;height:26px;border-radius:13px;background:#ccc {{ a }} center/cover;border:2px solid #fff;margin-left:-8px"></span></sc-for>
+                  </span>
+                </button>
+              </sc-for>
             </div>
+          </sc-if>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 2px">
+            <span style="font-size:12px;font-weight:700;letter-spacing:.06em;color:#B5B5B5">{{ feedTitle }}</span>
+            <button onClick="{{ feedAll }}" style="border:none;background:none;padding:0;font-size:12px;font-weight:600;color:#E8421E">Voir tout ›</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <sc-for list="{{ feed }}" as="c" hint-placeholder-count="3">
+              <div style="background:#fff;border:1px solid #EDEAE7;border-radius:18px;overflow:hidden">
+                <div style="position:relative;height:150px;background:#ccc {{ c.img }} center/cover">
+                  <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55))"></div>
+                  <span style="position:absolute;left:12px;top:12px;background:#FDF3DC;color:#E8421E;font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px">{{ c.tag }}</span>
+                  <div style="position:absolute;left:14px;right:14px;bottom:10px;color:#fff">
+                    <div style="font-size:17px;font-weight:700">{{ c.title }}</div>
+                    <div style="font-size:11px;font-weight:500;opacity:.92;margin-top:1px">{{ c.when }}</div>
+                  </div>
+                </div>
+                <div style="padding:12px 16px 16px;display:flex;flex-direction:column;gap:9px">
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <span style="width:34px;height:34px;border-radius:17px;background:#ccc {{ c.avatar }} center/cover;flex-shrink:0"></span>
+                    <span style="display:flex;flex-direction:column"><span style="font-size:13px;font-weight:700;color:#111">{{ c.host }}</span><span style="font-size:10px;font-weight:500;color:#E8421E">{{ c.circle }}</span></span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:#8A8583"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#E8421E" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>{{ c.place }}</div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:#8A8583"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#E8421E" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg>{{ c.people }}</div>
+                  <div style="background:#F4F4F4;border-radius:14px;padding:9px 14px;font-size:12px;font-weight:500;color:#6B6563">{{ c.quote }}</div>
+                  <sc-if value="{{ c.showActions }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;gap:8px;margin-top:3px">
+                      <button onClick="{{ c.onSecondary }}" style="flex:1;border:none;background:#F1EFEC;color:#8A8583;border-radius:14px;padding:11px;font-size:14px;font-weight:600">{{ c.secondary }}</button>
+                      <button onClick="{{ c.onPrimary }}" style="flex:1;border:none;background:#E8421E;color:#fff;border-radius:14px;padding:11px;font-size:14px;font-weight:600">{{ c.primary }}</button>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ c.showDone }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px;background:#FDF3DC;border-radius:14px;padding:10px 14px">
+                      <span style="font-size:13px;font-weight:700;color:#E8421E">{{ c.doneLabel }}</span>
+                      <button onClick="{{ c.onDone }}" style="border:none;background:none;padding:0;font-size:12px;font-weight:600;color:#E8421E">{{ c.doneCta }}</button>
+                    </div>
+                  </sc-if>
+                </div>
+              </div>
+            </sc-for>
           </div>
         </div>
       </sc-if>
@@ -107,39 +136,14 @@ input{font-family:inherit}
         <div data-screen-label="Accueil vide" style="position:absolute;inset:108px 0 0;display:flex;align-items:center;justify-content:center;padding:0 60px 80px;text-align:center;font-size:14px;font-weight:500;line-height:1.35;color:#B5B5B5;text-wrap:pretty">Vous n'avez aucun Hangout prévu. Acceptez un Hangout d'un·e ami·e ou appuyez sur + pour en créer un.</div>
       </sc-if>
       <sc-if value="{{ is.list }}" hint-placeholder-val="{{ false }}">
-        <div data-screen-label="Mes hangouts" style="position:absolute;inset:108px 0 0;overflow:auto;padding:30px 28px 110px">
-          <div style="display:flex;justify-content:space-between;align-items:center;position:relative;margin-bottom:28px">
-            <button onClick="{{ toggleDir }}" style="border:none;background:none;padding:0;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:#B5B5B5">{{ dirLabel }}<svg width="12" height="14" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 6l4-4 4 4M2 10l4 4 4-4"></path></svg></button>
-            <button onClick="{{ toggleFilter }}" style="border:none;background:none;padding:0;display:flex;align-items:center;gap:6px;font-size:15px;font-weight:600;color:#B5B5B5">{{ filter }}<svg width="12" height="14" viewBox="0 0 12 16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 6l4-4 4 4M2 10l4 4 4-4"></path></svg></button>
-            <sc-if value="{{ filterOpen }}" hint-placeholder-val="{{ false }}">
-              <div style="position:absolute;right:14px;top:-8px;background:#B8B8B8;border-radius:26px;padding:10px 26px;display:flex;flex-direction:column;gap:4px;z-index:5">
-                <sc-for list="{{ filterOpts }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.pick }}" style="border:none;background:none;padding:0;text-align:left;color:#fff;font-size:12px;font-weight:600">{{ f.label }}</button></sc-for>
-              </div>
-            </sc-if>
+        <div data-screen-label="Mes hangouts" style="position:absolute;inset:108px 0 0;overflow:auto;padding:22px 18px 120px">
+          <div style="display:flex;justify-content:center;margin-bottom:22px"><div style="display:flex;background:#FDF3DC;border-radius:24px;padding:5px;gap:2px"><button onClick="{{ dirRecu }}" style="border:none;border-radius:20px;padding:9px 22px;font-size:14px;font-weight:700;background:{{ segDir.r.bg }};color:{{ segDir.r.fg }};box-shadow:{{ segDir.r.sh }}">Reçus</button><button onClick="{{ dirEnv }}" style="border:none;border-radius:20px;padding:9px 22px;font-size:14px;font-weight:700;background:{{ segDir.e.bg }};color:{{ segDir.e.fg }};box-shadow:{{ segDir.e.sh }}">Envoyés</button></div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 2px;gap:8px"><span style="font-size:12px;font-weight:700;letter-spacing:.06em;color:#B5B5B5">{{ listTitle }}</span><div style="display:flex;gap:4px"><sc-for list="{{ filterOpts }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.pick }}" style="border:none;border-radius:12px;padding:4px 10px;font-size:11px;font-weight:700;background:{{ f.bg }};color:{{ f.fg }}">{{ f.label }}</button></sc-for></div></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <sc-for list="{{ hangouts }}" as="h" hint-placeholder-count="3">
+              <div style="background:#fff;border:1px solid #EDEAE7;border-radius:18px;padding:12px;display:flex;gap:12px"><div style="width:72px;height:72px;border-radius:12px;flex-shrink:0;background:#ccc {{ h.img }} center/cover"></div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px"><div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="width:22px;height:22px;border-radius:11px;background:#ccc {{ h.avatar }} center/cover;flex-shrink:0"></span><span style="font-size:13px;font-weight:700;color:#111">{{ h.who }}</span><span style="font-size:10px;font-weight:700;color:#E8421E;background:#FDF3DC;border-radius:10px;padding:2px 8px">{{ h.circle }}</span></div><div style="font-size:12.5px;font-weight:500;color:#3A3533;text-wrap:pretty">{{ h.text }}</div><div style="display:flex;gap:14px;font-size:11px;font-weight:500;color:#8A8583"><span style="display:flex;gap:5px;align-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E8421E" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>{{ h.time }}</span><span style="display:flex;gap:5px;align-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E8421E" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>Lille</span></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:2px"><button onClick="{{ h.open }}" style="border:none;background:none;padding:0;font-size:12px;font-weight:600;color:#E8421E">Plus de détails ›</button><span style="font-size:11px;font-weight:700;border-radius:10px;padding:3px 10px;background:{{ h.sBg }};color:{{ h.sFg }}">{{ h.sLabel }}</span></div></div></div>
+            </sc-for>
           </div>
-          <sc-for list="{{ hangouts }}" as="h" hint-placeholder-count="3">
-            <div style="display:flex;gap:18px;margin-bottom:16px">
-              <div style="width:72px;height:72px;border-radius:10px;flex-shrink:0;background:#ccc {{ h.img }} center/cover"></div>
-              <div style="flex:1;min-width:0;border-bottom:1px solid #F0C9BE;padding-bottom:14px">
-                <div style="display:flex;align-items:center;gap:6px">
-                  <div style="position:relative;width:20px;height:18px;border-radius:3px;background:#ccc url(img/jaad.png) center/cover"><span style="position:absolute;right:-5px;bottom:-4px;width:10px;height:10px;border-radius:5px;background:#E8421E"></span><span style="position:absolute;left:0;top:17px;font-size:5px;font-weight:600;color:#E8421E">{{ h.circle }}</span></div>
-                  <span style="font-size:13px;font-weight:600;color:#B5B5B5">{{ h.who }}</span>
-                </div>
-                <div style="font-size:12.5px;font-weight:600;color:#111;margin-top:8px;text-wrap:pretty">{{ h.text }}</div>
-                <div style="display:flex;gap:18px;margin-top:4px;font-size:10px;font-weight:600;color:#B5B5B5">
-                  <span style="display:flex;gap:4px;align-items:center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>{{ h.time }}</span>
-                  <span style="display:flex;gap:4px;align-items:center"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>Lille</span>
-                </div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;min-height:22px">
-                  <button onClick="{{ h.open }}" style="border:none;background:none;padding:0;font-size:10.5px;font-weight:500;color:#E8421E;white-space:nowrap">Plus de détails</button>
-                  <sc-if value="{{ h.isText }}" hint-placeholder-val="{{ true }}"><span style="font-size:11px;font-weight:500;color:#E8421E">{{ h.status }}</span></sc-if>
-                  <sc-if value="{{ h.isPending }}" hint-placeholder-val="{{ false }}"><span style="font-size:10px;font-weight:500;color:#E8421E;background:#FDF3DC;border:1px solid #E8421E;border-radius:10px;padding:1px 6px;white-space:nowrap">En attente</span></sc-if>
-                  <sc-if value="{{ h.isOk }}" hint-placeholder-val="{{ false }}"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#E8421E" stroke-width="3.5" stroke-linecap="round"><path d="M4 13l5 5L20 5"></path></svg></sc-if>
-                  <sc-if value="{{ h.isNo }}" hint-placeholder-val="{{ false }}"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8421E" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5L5 19"></path></svg></sc-if>
-                </div>
-              </div>
-            </div>
-          </sc-for>
         </div>
       </sc-if>
       <sc-if value="{{ notif }}" hint-placeholder-val="{{ false }}">
@@ -219,7 +223,7 @@ input{font-family:inherit}
             <div style="font-size:17px;font-weight:500;color:#E8421E;margin-bottom:14px">Mon invité·e</div>
             <sc-for list="{{ pickFriends }}" as="f" hint-placeholder-count="5">
               <button onClick="{{ f.toggle }}" style="width:100%;border:none;background:none;padding:8px 0;display:flex;align-items:center;gap:12px;text-align:left">
-                <span style="position:relative;width:34px;height:30px;border-radius:3px;background:#ccc url(img/jaad.png) center/cover;flex-shrink:0"><span style="position:absolute;right:-6px;bottom:-6px;width:18px;height:18px;border-radius:9px;background:#E8421E"></span></span>
+                <span style="width:34px;height:34px;border-radius:17px;background:#ccc {{ f.avatar }} center/cover;flex-shrink:0"></span>
                 <span style="flex:1"><span style="display:block;font-size:16px;font-weight:600;color:#111">{{ f.name }}</span><span style="display:block;font-size:11px;font-weight:500;color:#B5B5B5">{{ f.sub }}</span></span>
                 <span style="font-size:11px;font-weight:500;color:#fff;background:#E8421E;border-radius:8px;padding:2px 8px">{{ f.circle }}</span>
                 <span style="width:22px;height:22px;border-radius:11px;border:2px solid #E8421E;background:{{ f.check }};flex-shrink:0"></span>
@@ -331,33 +335,48 @@ input{font-family:inherit}
         </div>
       </sc-if>
       <sc-if value="{{ is.discover }}" hint-placeholder-val="{{ false }}">
-        <div style="position:absolute;top:0;left:0;right:0;height:108px;background:#fff;z-index:10;display:flex;align-items:flex-end;padding:0 24px 16px 28px">
-          <span style="font-size:19px;font-weight:500;color:#E8421E;flex:1">Découvrir</span>
-          <button onClick="{{ goCreate }}" style="border:none;background:none;padding:0 22px 0 0;color:#E8421E"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"></path></svg></button>
-          <svg width="26" height="22" viewBox="0 0 24 20" fill="#E8421E"><path d="M1 13a11 11 0 0 1 22 0z"></path><path d="M8.5 15.2h7a3.5 3.5 0 0 1-7 0z"></path></svg>
-        </div>
-        <div data-screen-label="Événements publics" style="position:absolute;inset:108px 0 0;overflow:auto;padding:30px 24px 120px">
-          <div style="font-size:17px;font-weight:700;color:#111">Découvrez les événements</div>
-          <div style="font-size:17px;font-weight:700;color:#6B6B6B">À Lille</div>
-          <div style="font-size:10px;font-weight:700;color:#111;margin:18px 0 20px">Aujourd'hui / <span style="color:#B5B5B5;font-weight:600">Vendredi 19 juin</span></div>
-          <sc-for list="{{ events }}" as="e" hint-placeholder-count="3">
-            <div style="display:flex;gap:18px;margin-bottom:16px">
-              <div style="width:72px;height:72px;border-radius:10px;flex-shrink:0;background:#ccc {{ e.img }} center/cover"></div>
-              <div style="flex:1;min-width:0;border-bottom:1px solid #D9D6D4;padding-bottom:14px">
-                <div style="display:flex;align-items:center;gap:6px"><span style="width:20px;height:17px;border-radius:3px;background:#ccc url(img/jaad.png) center/cover"></span><span style="font-size:13px;font-weight:600;color:#B5B5B5">{{ e.who }}</span></div>
-                <div style="font-size:12.5px;font-weight:600;color:#111;margin-top:8px">{{ e.text }}</div>
-                <div style="display:flex;gap:18px;margin-top:4px;font-size:10px;font-weight:600;color:#B5B5B5"><span>◷ 18:00</span><span>⌖ Lille</span></div>
-                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
-                  <button onClick="{{ e.join }}" style="border:none;background:none;padding:0;font-size:10.5px;font-weight:500;color:#E8421E">{{ e.cta }}</button>
-                  <span style="font-size:10.5px;font-weight:500;display:flex;gap:6px"><sc-if value="{{ e.paid }}" hint-placeholder-val="{{ false }}"><span style="color:#B8960C">Payant</span><span style="color:#D9D6D4">|</span></sc-if><span style="color:#4E6B3A">{{ e.access }}</span></span>
+        <div data-screen-label="Découvrir" style="position:absolute;inset:108px 0 0;overflow:auto;padding:22px 18px 120px">
+          <div style="font-size:22px;font-weight:700;letter-spacing:-.02em;color:#111;margin:0 2px 2px">Découvrez les évènements</div>
+          <div style="font-size:14px;font-weight:500;color:#8A8583;margin:0 2px 20px">À Lille · cette semaine</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 2px;gap:8px"><span style="font-size:12px;font-weight:700;letter-spacing:.06em;color:#B5B5B5">ÉVÈNEMENTS PUBLICS · 3</span></div>
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <sc-for list="{{ eventCards }}" as="c" hint-placeholder-count="3">
+              <div style="background:#fff;border:1px solid #EDEAE7;border-radius:18px;overflow:hidden">
+                <div style="position:relative;height:150px;background:#ccc {{ c.img }} center/cover">
+                  <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 40%,rgba(0,0,0,.55))"></div>
+                  <span style="position:absolute;left:12px;top:12px;background:#FDF3DC;color:#E8421E;font-size:11px;font-weight:700;padding:4px 10px;border-radius:12px">{{ c.tag }}</span>
+                  <div style="position:absolute;left:14px;right:14px;bottom:10px;color:#fff">
+                    <div style="font-size:17px;font-weight:700">{{ c.title }}</div>
+                    <div style="font-size:11px;font-weight:500;opacity:.92;margin-top:1px">{{ c.when }}</div>
+                  </div>
+                </div>
+                <div style="padding:12px 16px 16px;display:flex;flex-direction:column;gap:9px">
+                  <div style="display:flex;align-items:center;gap:10px">
+                    <span style="width:34px;height:34px;border-radius:17px;background:#ccc {{ c.avatar }} center/cover;flex-shrink:0"></span>
+                    <span style="display:flex;flex-direction:column"><span style="font-size:13px;font-weight:700;color:#111">{{ c.host }}</span><span style="font-size:10px;font-weight:500;color:#E8421E">{{ c.circle }}</span></span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:#8A8583"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#E8421E" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>{{ c.place }}</div>
+                  <div style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:500;color:#8A8583"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#E8421E" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"></path></svg>{{ c.people }}</div>
+                  <div style="background:#F4F4F4;border-radius:14px;padding:9px 14px;font-size:12px;font-weight:500;color:#6B6563">{{ c.quote }}</div>
+                  <sc-if value="{{ c.showActions }}" hint-placeholder-val="{{ true }}">
+                    <div style="display:flex;gap:8px;margin-top:3px">
+                      <button onClick="{{ c.onSecondary }}" style="flex:1;border:none;background:#F1EFEC;color:#8A8583;border-radius:14px;padding:11px;font-size:14px;font-weight:600">{{ c.secondary }}</button>
+                      <button onClick="{{ c.onPrimary }}" style="flex:1;border:none;background:#E8421E;color:#fff;border-radius:14px;padding:11px;font-size:14px;font-weight:600">{{ c.primary }}</button>
+                    </div>
+                  </sc-if>
+                  <sc-if value="{{ c.showDone }}" hint-placeholder-val="{{ false }}">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:3px;background:#FDF3DC;border-radius:14px;padding:10px 14px">
+                      <span style="font-size:13px;font-weight:700;color:#E8421E">{{ c.doneLabel }}</span>
+                      <button onClick="{{ c.onDone }}" style="border:none;background:none;padding:0;font-size:12px;font-weight:600;color:#E8421E">{{ c.doneCta }}</button>
+                    </div>
+                  </sc-if>
                 </div>
               </div>
-            </div>
-          </sc-for>
+            </sc-for>
+          </div>
         </div>
       </sc-if>
       <sc-if value="{{ is.resa }}" hint-placeholder-val="{{ false }}">
-        <div style="position:absolute;top:0;left:0;right:0;height:108px;background:#fff;z-index:10;display:flex;align-items:flex-end;padding:0 28px 16px"><span style="font-size:19px;font-weight:500;color:#E8421E">Réservations</span></div>
         <div data-screen-label="Réservations" style="position:absolute;inset:108px 0 0;display:flex;align-items:center;justify-content:center;padding:0 60px 80px;text-align:center;font-size:14px;font-weight:500;line-height:1.35;color:#B5B5B5;text-wrap:pretty">Aucune réservation pour l'instant. Les restaurants partenaires arrivent bientôt.</div>
       </sc-if>
       <sc-if value="{{ is.intro }}" hint-placeholder-val="{{ false }}">
@@ -368,106 +387,132 @@ input{font-family:inherit}
         </div>
       </sc-if>
       <sc-if value="{{ is.notifs }}" hint-placeholder-val="{{ false }}">
-        <div style="position:absolute;top:0;left:0;right:0;height:108px;background:#fff;z-index:10;display:flex;align-items:flex-end;padding:0 20px 14px 28px;gap:22px">
-          <span style="font-size:19px;font-weight:500;color:#E8421E;flex:1">Notifications</span>
-          <button onClick="{{ goCreate }}" style="border:none;background:none;padding:0 0 4px;color:#E8421E"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v18M3 12h18"></path></svg></button>
-          <button onClick="{{ goList }}" style="border:none;background:none;padding:0 0 6px;position:relative"><svg width="26" height="22" viewBox="0 0 24 20" fill="#E8421E"><path d="M1 13a11 11 0 0 1 22 0z"></path><path d="M8.5 15.2h7a3.5 3.5 0 0 1-7 0z"></path></svg><sc-if value="{{ notifBadge }}" hint-placeholder-val="{{ true }}"><span style="position:absolute;top:-6px;right:-6px;width:16px;height:16px;border-radius:8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.2);font-size:10px;font-weight:700;color:#E8421E;display:flex;align-items:center;justify-content:center">{{ notifCount }}</span></sc-if></button>
-        </div>
-        <div data-screen-label="Notifications" style="position:absolute;inset:108px 0 0;overflow:auto;padding:30px 28px 110px">
-          <div style="display:flex;justify-content:space-between;margin-bottom:28px;font-size:15px;font-weight:600;color:#B5B5B5"><span>Reçue ⇕</span><span>Toute ⇕</span></div>
-          <sc-for list="{{ notifItems }}" as="h" hint-placeholder-count="3">
-            <div style="display:flex;gap:18px;margin-bottom:16px">
-              <div style="width:72px;height:72px;border-radius:10px;flex-shrink:0;background:#ccc {{ h.img }} center/cover"></div>
-              <div style="flex:1;min-width:0;border-bottom:1px solid #F0C9BE;padding-bottom:14px">
-                <div style="display:flex;align-items:center;gap:6px">
-                  <div style="position:relative;width:20px;height:18px;border-radius:3px;background:#ccc url(img/jaad.png) center/cover"><span style="position:absolute;right:-5px;bottom:-4px;width:10px;height:10px;border-radius:5px;background:#E8421E"></span><span style="position:absolute;left:0;top:17px;font-size:5px;font-weight:600;color:#E8421E">{{ h.circle }}</span></div>
-                  <span style="font-size:13px;font-weight:600;color:#B5B5B5">{{ h.who }}</span>
-                </div>
-                <div style="font-size:12.5px;font-weight:600;color:#111;margin-top:8px">{{ h.text }}</div>
-                <div style="display:flex;gap:18px;margin-top:4px;font-size:10px;font-weight:600;color:#B5B5B5"><span>◷ 18:00</span><span>⌖ Lille</span></div>
-                <div style="display:flex;align-items:center;gap:6px;margin-top:5px;min-height:20px">
-                  <button onClick="{{ goDetail }}" style="border:none;background:none;padding:0;font-size:10.5px;font-weight:500;color:#E8421E;white-space:nowrap;flex:1;text-align:left">Plus de détails</button>
-                  <sc-if value="{{ h.open }}" hint-placeholder-val="{{ true }}">
-                    <button onClick="{{ h.decline }}" style="border:1px solid #E8421E;background:#FDF3DC;color:#E8421E;font-size:11px;font-weight:500;padding:1px 6px;border-radius:9px">Indisponible</button>
-                    <button onClick="{{ h.accept }}" style="border:1px solid #E8421E;background:#E8421E;color:#fff;font-size:11px;font-weight:500;padding:1px 7px;border-radius:9px">Accepter</button>
-                  </sc-if>
-                  <sc-if value="{{ h.done }}" hint-placeholder-val="{{ false }}"><span style="font-size:11px;font-weight:500;color:#E8421E">{{ h.status }}</span></sc-if>
-                </div>
-              </div>
-            </div>
-          </sc-for>
+        <div data-screen-label="Notifications" style="position:absolute;inset:108px 0 0;overflow:auto;padding:22px 18px 120px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 2px;gap:8px"><span style="font-size:12px;font-weight:700;letter-spacing:.06em;color:#B5B5B5">NOTIFICATIONS · {{ notifCount }}</span></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <sc-for list="{{ notifItems }}" as="h" hint-placeholder-count="3">
+              <div style="background:#fff;border:1px solid #EDEAE7;border-radius:18px;padding:12px;display:flex;gap:12px"><div style="width:72px;height:72px;border-radius:12px;flex-shrink:0;background:#ccc {{ h.img }} center/cover"></div><div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:5px"><div style="display:flex;align-items:center;gap:8px;min-width:0"><span style="width:22px;height:22px;border-radius:11px;background:#ccc {{ h.avatar }} center/cover;flex-shrink:0"></span><span style="font-size:13px;font-weight:700;color:#111">{{ h.who }}</span><span style="font-size:10px;font-weight:700;color:#E8421E;background:#FDF3DC;border-radius:10px;padding:2px 8px">{{ h.circle }}</span></div><div style="font-size:12.5px;font-weight:500;color:#3A3533;text-wrap:pretty">{{ h.text }}</div><div style="display:flex;gap:14px;font-size:11px;font-weight:500;color:#8A8583"><span style="display:flex;gap:5px;align-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E8421E" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 6v6l4 2"></path></svg>18:00</span><span style="display:flex;gap:5px;align-items:center"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E8421E" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>Lille</span></div><sc-if value="{{ h.open }}" hint-placeholder-val="{{ true }}"><div style="display:flex;gap:6px;margin-top:4px"><button onClick="{{ h.decline }}" style="flex:1;border:none;background:#F1EFEC;color:#8A8583;border-radius:12px;padding:8px;font-size:12px;font-weight:600">✕ Décliner</button><button onClick="{{ h.accept }}" style="flex:1;border:none;background:#E8421E;color:#fff;border-radius:12px;padding:8px;font-size:12px;font-weight:600">✓ Accepter</button></div></sc-if><sc-if value="{{ h.done }}" hint-placeholder-val="{{ false }}"><div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;background:#FDF3DC;border-radius:12px;padding:8px 12px"><span style="font-size:12px;font-weight:700;color:#E8421E">{{ h.status }}</span><button onClick="{{ goDetail }}" style="border:none;background:none;padding:0;font-size:11px;font-weight:600;color:#E8421E">Détails ›</button></div></sc-if></div></div>
+            </sc-for>
+          </div>
         </div>
       </sc-if>
       <sc-if value="{{ is.chatEmpty }}" hint-placeholder-val="{{ false }}">
-        <div style="position:absolute;top:0;left:0;right:0;height:108px;background:#fff;z-index:10;display:flex;align-items:flex-end;padding:0 28px 16px"><span style="font-size:19px;font-weight:500;color:#E8421E">Chat</span></div>
         <div data-screen-label="Chat vide" style="position:absolute;inset:108px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 40px 90px;gap:24px">
-          <div style="width:226px;background:#fff;border-radius:4px;box-shadow:0 6px 18px rgba(0,0,0,.08);padding:8px;display:flex;flex-direction:column;gap:10px">
+          <div style="width:226px;background:#fff;border:1px solid #EDEAE7;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:10px">
             <sc-for list="{{ emptyAvatars }}" as="a" hint-placeholder-count="3">
-              <div style="display:flex;align-items:center;gap:8px"><span style="width:56px;height:56px;border-radius:28px;background:#ccc {{ a }} center/cover;flex-shrink:0"></span><span style="flex:1;display:flex;flex-direction:column;gap:8px"><span style="width:60%;height:16px;border-radius:6px;background:#D6D6D6"></span><span style="height:8px;border-radius:4px;background:#D6D6D6"></span></span></div>
+              <div style="display:flex;align-items:center;gap:10px"><span style="width:44px;height:44px;border-radius:22px;background:#ccc {{ a }} center/cover;flex-shrink:0"></span><span style="flex:1;display:flex;flex-direction:column;gap:7px"><span style="width:60%;height:12px;border-radius:6px;background:#EDEAE7"></span><span style="height:8px;border-radius:4px;background:#F4F4F4"></span></span></div>
             </sc-for>
           </div>
-          <div style="text-align:center"><div style="font-size:15px;font-weight:700;color:#111">Vous n'avez pas encore de messages</div><div style="font-size:14px;font-weight:500;color:#111;margin-top:10px;line-height:1.3;text-wrap:pretty">à chaque Hangout ou demande de conversation acceptée, vos messages apparaîtront ici.</div></div>
+          <div style="text-align:center"><div style="font-size:15px;font-weight:700;color:#111">Vous n'avez pas encore de messages</div><div style="font-size:14px;font-weight:500;color:#8A8583;margin-top:8px;line-height:1.35;text-wrap:pretty">À chaque Hangout ou demande de conversation acceptée, vos messages apparaîtront ici.</div></div>
         </div>
       </sc-if>
       <sc-if value="{{ is.chat }}" hint-placeholder-val="{{ false }}">
-        <div style="position:absolute;top:0;left:0;right:0;height:108px;background:#fff;z-index:10;display:flex;align-items:flex-end;padding:0 28px 16px"><span style="font-size:19px;font-weight:500;color:#E8421E">Chat</span></div>
-        <div data-screen-label="Chat" style="position:absolute;inset:108px 0 0;overflow:auto;padding:24px 22px 120px">
-          <div style="display:flex;gap:14px;margin-bottom:24px">
-            <sc-for list="{{ chatFilters }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.pick }}" style="border:none;border-radius:10px;padding:2px 8px;font-size:16px;font-weight:500;background:{{ f.bg }};color:{{ f.fg }}">{{ f.label }}</button></sc-for>
+        <div data-screen-label="Chat" style="position:absolute;inset:108px 0 0;overflow:auto;padding:22px 18px 120px">
+          <div style="display:flex;justify-content:center;margin-bottom:22px"><div style="display:flex;background:#FDF3DC;border-radius:24px;padding:5px;gap:2px">
+            <sc-for list="{{ chatFilters }}" as="f" hint-placeholder-count="3"><button onClick="{{ f.pick }}" style="border:none;border-radius:20px;padding:9px 20px;font-size:14px;font-weight:700;background:{{ f.bg }};color:{{ f.fg }};box-shadow:{{ f.sh }}">{{ f.label }}</button></sc-for>
+          </div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 2px;gap:8px"><span style="font-size:12px;font-weight:700;letter-spacing:.06em;color:#B5B5B5">MESSAGES</span></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <sc-for list="{{ chats }}" as="c" hint-placeholder-count="3">
+              <button onClick="{{ goConvo }}" style="width:100%;border:1px solid #EDEAE7;background:#fff;border-radius:18px;padding:12px;display:flex;gap:12px;align-items:center;text-align:left">
+                <span style="width:48px;height:48px;border-radius:24px;background:#ccc {{ c.img }} center/cover;flex-shrink:0"></span>
+                <span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:3px">
+                  <span style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:14px;font-weight:700;color:#111">{{ c.name }}</span><span style="font-size:11px;font-weight:500;color:#8A8583">{{ c.time }}</span></span>
+                  <span style="display:flex;justify-content:space-between;gap:8px;align-items:center"><span style="font-size:12.5px;font-weight:500;color:#6B6563;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">{{ c.msg }}</span><sc-if value="{{ c.unread }}" hint-placeholder-val="{{ false }}"><span style="width:18px;height:18px;border-radius:9px;background:#E8421E;font-size:10px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</span></sc-if></span>
+                </span>
+              </button>
+            </sc-for>
           </div>
-          <sc-for list="{{ chats }}" as="c" hint-placeholder-count="3">
-            <button onClick="{{ goConvo }}" style="width:100%;border:none;background:none;padding:0;display:flex;gap:12px;text-align:left;margin-bottom:14px">
-              <span style="width:56px;height:56px;border-radius:28px;background:#ccc {{ c.img }} center/cover;flex-shrink:0"></span>
-              <span style="flex:1;min-width:0;border-bottom:1px solid #F0C9BE;padding:4px 0 16px">
-                <span style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:16px;font-weight:700;color:#E8421E">{{ c.name }}</span><span style="font-size:11px;font-weight:500;color:#E8421E">{{ c.time }}</span></span>
-                <span style="display:flex;justify-content:space-between;gap:8px;margin-top:3px"><span style="font-size:12.5px;font-weight:500;color:#111">{{ c.msg }}</span><sc-if value="{{ c.unread }}" hint-placeholder-val="{{ false }}"><span style="width:17px;height:17px;border-radius:9px;background:#fff;font-size:10px;font-weight:700;color:#E8421E;display:flex;align-items:center;justify-content:center;flex-shrink:0">1</span></sc-if></span>
-              </span>
-            </button>
-          </sc-for>
         </div>
       </sc-if>
       <sc-if value="{{ is.convo }}" hint-placeholder-val="{{ false }}">
-        <div style="position:absolute;top:0;left:0;right:0;height:108px;background:#fff;z-index:10;display:flex;align-items:center;gap:8px;padding:47px 24px 0 14px">
-          <button onClick="{{ goChat }}" style="border:none;background:#E8421E;color:#fff;border-radius:16px;padding:4px 12px;font-size:16px;font-weight:700">‹ 1</button>
+        <div style="position:absolute;top:0;left:0;right:0;height:108px;background:#fff;z-index:10;display:flex;align-items:center;gap:12px;padding:47px 20px 0;border-bottom:1px solid #EDEAE7">
+          <button onClick="{{ goChat }}" style="border:none;background:none;padding:0;color:#E8421E;display:flex"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg></button>
           <span style="width:38px;height:38px;border-radius:19px;background:#ccc url(img/dan.png) center/cover"></span>
-          <span style="font-size:15px;font-weight:700;color:#E8421E">Dan</span>
+          <span style="display:flex;flex-direction:column"><span style="font-size:15px;font-weight:700;color:#111">Dan</span><span style="font-size:11px;font-weight:500;color:#E8421E">Cercle large</span></span>
         </div>
         <div data-screen-label="Conversation" style="position:absolute;top:108px;left:0;right:0;bottom:92px;overflow:auto;padding:16px 14px;display:flex;flex-direction:column;justify-content:flex-end;gap:10px">
           <sc-for list="{{ msgs }}" as="m" hint-placeholder-count="2">
-            <div style="align-self:{{ m.align }};max-width:75%;background:{{ m.bg }};border-radius:{{ m.radius }};padding:10px 14px;font-size:12.5px;font-weight:500;color:#111">{{ m.t }}</div>
+            <div style="align-self:{{ m.align }};max-width:75%;background:{{ m.bg }};color:{{ m.fg }};border-radius:{{ m.radius }};padding:10px 14px;font-size:12.5px;font-weight:500">{{ m.t }}</div>
           </sc-for>
         </div>
-        <div style="position:absolute;left:0;right:0;bottom:0;height:92px;background:#C4C4C4;display:flex;align-items:flex-start;gap:10px;padding:12px 14px">
-          <span style="font-size:28px;color:#fff;line-height:30px">+</span>
-          <input value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onKey }}" placeholder="Message" style="flex:1;border:none;outline:none;background:#fff;border-radius:18px;height:34px;padding:0 16px;font-size:13px;color:#111">
-          <button onClick="{{ send }}" style="border:none;background:none;padding:4px 0 0"><svg width="28" height="26" viewBox="0 0 28 26" fill="#E8421E"><path d="M2 1l25 12L2 25l4-12z"></path></svg></button>
+        <div style="position:absolute;left:0;right:0;bottom:0;height:92px;background:#fff;border-top:1px solid #EDEAE7;display:flex;align-items:flex-start;gap:10px;padding:12px 14px">
+          <button style="border:none;background:none;padding:5px 0 0;color:#E8421E;display:flex"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M4 12h16"></path></svg></button>
+          <input value="{{ draft }}" onChange="{{ onDraft }}" onKeyDown="{{ onKey }}" placeholder="Message" style="flex:1;border:none;outline:none;background:#F4F4F4;border-radius:18px;height:36px;padding:0 16px;font-size:13px;color:#111">
+          <button onClick="{{ send }}" style="border:none;background:#E8421E;width:36px;height:36px;border-radius:18px;display:flex;align-items:center;justify-content:center;padding:0"><svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><path d="M3 11l18-8-8 18-2-8z"></path></svg></button>
         </div>
       </sc-if>
       <sc-if value="{{ is.profile }}" hint-placeholder-val="{{ false }}">
-        <div data-screen-label="Profil" style="position:absolute;inset:47px 0 0;overflow:auto;padding:24px 10px 120px;display:flex;flex-direction:column;gap:9px">
-          <div style="background:#fff;border-radius:14px;padding:16px 20px 12px">
-            <div style="display:flex;align-items:center;gap:16px">
-              <div style="width:62px;height:50px;border-radius:4px;background:#D3D3D3;display:grid;grid-template-columns:repeat(7,1fr);padding:10px 5px 4px;gap:1px;font-size:4px;color:#fff;text-align:center"><span style="color:#E8421E">S</span><span style="color:#E8421E">M</span><span style="color:#E8421E">T</span><span style="color:#E8421E">W</span><span style="color:#E8421E">T</span><span style="color:#E8421E">F</span><span style="color:#E8421E">S</span></div>
-              <div style="width:64px;height:64px;border-radius:32px;background:#E8421E;margin-left:28px"></div>
-              <div style="flex:1;margin-left:16px;min-width:0"><div style="font-size:14px;font-weight:500;color:#E8421E">Jordan</div><div style="font-size:13px;font-weight:500;color:#C8C8C8;margin-top:8px">Lille</div></div>
-            </div>
-            <div style="display:flex;justify-content:space-around;margin-top:22px">
-              <sc-for list="{{ circles }}" as="c" hint-placeholder-count="3">
-                <button onClick="{{ c.pick }}" style="border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:500;color:{{ c.fg }}">
-                  <span style="width:38px;height:38px;border-radius:19px;background:{{ c.bg }};display:flex;align-items:center;justify-content:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="M5 22h14M5 2h14M17 22v-4.2a2 2 0 0 0-.6-1.4L12 12l-4.4 4.4a2 2 0 0 0-.6 1.4V22M7 2v4.2a2 2 0 0 0 .6 1.4L12 12l4.4-4.4a2 2 0 0 0 .6-1.4V2"></path></svg></span>{{ c.label }}</button>
-              </sc-for>
-            </div>
+        <div data-screen-label="Profil" style="position:absolute;inset:108px 0 0;overflow:auto;padding:22px 18px 120px">
+          <div style="background:#fff;border:1px solid #EDEAE7;border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:22px">
+            <span style="width:64px;height:64px;border-radius:32px;background:#ccc url(img/dan.png) center/cover;box-shadow:0 0 0 3px #FDF3DC;flex-shrink:0"></span>
+            <span style="display:flex;flex-direction:column;gap:3px"><span style="font-size:18px;font-weight:700;color:#111">Jordan</span><span style="display:flex;gap:5px;align-items:center;font-size:12px;font-weight:500;color:#8A8583"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E8421E" stroke-width="2"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>Lille · 12 ami·es</span></span><button onClick="{{ goAgenda }}" style="margin-left:auto;border:1.5px solid #E8421E;background:#fff;color:#E8421E;border-radius:12px;padding:6px 10px;font-size:11px;font-weight:700;align-self:center">Mon agenda</button>
           </div>
-          <div style="background:#fff;border-radius:14px;padding:16px 20px;flex:1">
-            <div style="font-size:14px;font-weight:500;color:#E8421E;margin-bottom:12px">Cercle {{ circleLower }}</div>
+          <div style="display:flex;justify-content:center;margin-bottom:22px"><div style="display:flex;background:#FDF3DC;border-radius:24px;padding:5px;gap:2px">
+            <sc-for list="{{ circles }}" as="c" hint-placeholder-count="3"><button onClick="{{ c.pick }}" style="border:none;border-radius:20px;padding:9px 22px;font-size:14px;font-weight:700;background:{{ c.bg }};color:{{ c.fg }};box-shadow:{{ c.sh }}">{{ c.label }}</button></sc-for>
+          </div></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 2px;gap:8px"><span style="font-size:12px;font-weight:700;letter-spacing:.06em;color:#B5B5B5">{{ circleTitle }}</span></div>
+          <div style="background:#fff;border:1px solid #EDEAE7;border-radius:18px;padding:4px 14px">
             <sc-for list="{{ circleFriends }}" as="f" hint-placeholder-count="5">
-              <div style="display:flex;align-items:center;gap:12px;padding:10px 0">
-                <span style="position:relative;width:34px;height:30px;border-radius:3px;background:#ccc url(img/jaad.png) center/cover;flex-shrink:0"><span style="position:absolute;right:-6px;bottom:-6px;width:18px;height:18px;border-radius:9px;background:#E8421E"></span></span>
-                <span style="flex:1;min-width:0"><span style="display:block;font-size:16px;font-weight:600;color:#111">{{ f.name }}</span><span style="display:block;font-size:11px;font-weight:500;color:#C8C8C8">{{ f.sub }}</span></span>
-                <span style="font-size:13px;font-weight:500;color:#fff;background:#E8421E;border-radius:8px;padding:2px 10px">{{ circleLower }}</span>
+              <div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #F4F4F4">
+                <span style="width:38px;height:38px;border-radius:19px;background:#ccc {{ f.avatar }} center/cover;flex-shrink:0"></span>
+                <span style="flex:1;min-width:0"><span style="display:block;font-size:14px;font-weight:700;color:#111">{{ f.name }}</span><span style="display:block;font-size:11px;font-weight:500;color:#8A8583">{{ f.sub }}</span></span>
+                <span style="font-size:10px;font-weight:700;color:#E8421E;background:#FDF3DC;border-radius:10px;padding:2px 8px">{{ circleName }}</span>
               </div>
             </sc-for>
           </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{ is.agenda }}" hint-placeholder-val="{{ false }}">
+        <div data-screen-label="Agenda" style="position:absolute;inset:108px 0 0;overflow:auto;padding:22px 18px 120px">
+          <div style="display:flex;justify-content:center;margin-bottom:18px"><div style="display:flex;background:#FDF3DC;border-radius:24px;padding:5px;gap:2px">
+            <button onClick="{{ agMe }}" style="border:none;border-radius:20px;padding:9px 20px;font-size:14px;font-weight:700;background:{{ agSeg.m.bg }};color:{{ agSeg.m.fg }};box-shadow:{{ agSeg.m.sh }}">Mes dispos</button>
+            <button onClick="{{ agFr }}" style="border:none;border-radius:20px;padding:9px 20px;font-size:14px;font-weight:700;background:{{ agSeg.f.bg }};color:{{ agSeg.f.fg }};box-shadow:{{ agSeg.f.sh }}">Ami·es</button>
+          </div></div>
+          <sc-if value="{{ agIsFr }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;gap:14px;margin-bottom:16px;padding:0 2px">
+              <sc-for list="{{ agFriends }}" as="p" hint-placeholder-count="4">
+                <button onClick="{{ p.toggle }}" style="border:none;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:600;color:{{ p.fg }}"><span style="width:44px;height:44px;border-radius:22px;background:#ccc {{ p.img }} center/cover;box-shadow:0 0 0 2px #F4F4F4,0 0 0 4px {{ p.ring }};opacity:{{ p.o }}"></span>{{ p.name }}</button>
+              </sc-for>
+            </div>
+          </sc-if>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 2px">
+            <span style="font-size:12px;font-weight:700;letter-spacing:.06em;color:#B5B5B5">SEMAINE DU 6 JUIL.</span>
+            <span style="font-size:12px;font-weight:600;color:#E8421E">‹ &nbsp; ›</span>
+          </div>
+          <div style="background:#fff;border:1px solid #EDEAE7;border-radius:18px;padding:12px 10px;display:flex;flex-direction:column;gap:5px">
+            <div style="display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:4px">
+              <span></span>
+              <sc-for list="{{ agDays }}" as="d" hint-placeholder-count="7"><span style="display:flex;flex-direction:column;align-items:center;font-size:9px;font-weight:600;color:#8A8583">{{ d.w }}<span style="font-size:13px;font-weight:700;color:#111">{{ d.n }}</span></span></sc-for>
+            </div>
+            <sc-for list="{{ agRows }}" as="r" hint-placeholder-count="4">
+              <div style="display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr));gap:4px;align-items:center">
+                <span style="font-size:10px;font-weight:600;color:#8A8583">{{ r.label }}</span>
+                <sc-for list="{{ r.cells }}" as="c" hint-placeholder-count="7"><button onClick="{{ c.tap }}" style="height:34px;border:none;border-radius:8px;padding:0;font-size:11px;font-weight:700;background:{{ c.bg }};color:{{ c.fg }};box-shadow:{{ c.sh }}">{{ c.t }}</button></sc-for>
+              </div>
+            </sc-for>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:12px;margin:10px 2px 22px;font-size:10px;font-weight:600;color:#8A8583">
+            <sc-for list="{{ agLegend }}" as="l" hint-placeholder-count="3"><span style="display:flex;align-items:center;gap:5px"><span style="width:12px;height:12px;border-radius:3px;background:{{ l.bg }};border:1px solid #D9D6D4"></span>{{ l.t }}</span></sc-for>
+          </div>
+          <sc-if value="{{ agIsMe }}" hint-placeholder-val="{{ true }}">
+            <div style="background:#FDF3DC;border-radius:14px;padding:12px 14px;font-size:12px;font-weight:500;color:#3A3533;text-wrap:pretty">Touche un créneau pour te dire dispo. Tes ami·es verront uniquement libre / occupé, jamais le détail de ton agenda.</div>
+          </sc-if>
+          <sc-if value="{{ agHasSel }}" hint-placeholder-val="{{ false }}">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;padding:0 2px">
+              <span style="font-size:12px;font-weight:700;letter-spacing:.06em;color:#B5B5B5">{{ agSelTitle }}</span>
+            </div>
+            <div style="background:#fff;border:1px solid #EDEAE7;border-radius:18px;padding:4px 14px;margin-bottom:14px">
+              <sc-for list="{{ agSelList }}" as="p" hint-placeholder-count="3">
+                <div style="display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid #F4F4F4">
+                  <span style="width:32px;height:32px;border-radius:16px;background:#ccc {{ p.img }} center/cover;flex-shrink:0"></span>
+                  <span style="flex:1;font-size:14px;font-weight:700;color:#111">{{ p.name }}</span>
+                  <span style="font-size:11px;font-weight:700;border-radius:10px;padding:3px 10px;background:{{ p.bg }};color:{{ p.fg }}">{{ p.st }}</span>
+                </div>
+              </sc-for>
+            </div>
+            <button onClick="{{ agPropose }}" style="width:100%;border:none;background:#E8421E;color:#fff;border-radius:16px;padding:14px 18px;font-size:15px;font-weight:600;text-align:left;display:flex;justify-content:space-between;align-items:center">Proposer ce créneau<span>›</span></button>
+          </sc-if>
         </div>
       </sc-if>
       <sc-if value="{{ showNav }}" hint-placeholder-val="{{ true }}">
@@ -501,21 +546,47 @@ class Component extends DCLogic {
   go = (screen, extra) => this.setState({ screen, filterOpen: false, cal: null, placeOpen: false, notif: false, ...(extra || {}) }, () => { if (screen === 'intro') this.autoIntro(); });
   renderVals() {
     const s = this.state, A = '#E8421E';
-    const tabOf = { notifs: 'home', chatEmpty: 'chat', invite: 'home', list: 'home', create: 'home', picker: 'home', sms: 'home', detail: 'home', ensemble: 'home', improv: 'home', empty: 'home', discover: 'discover', resa: 'resa', chat: 'chat', convo: 'chat', profile: 'profile' };
+    const tabOf = { notifs: 'home', chatEmpty: 'chat', invite: 'home', list: 'home', create: 'home', picker: 'home', sms: 'home', detail: 'home', ensemble: 'home', improv: 'home', empty: 'home', discover: 'discover', resa: 'resa', chat: 'chat', convo: 'chat', profile: 'profile', agenda: 'profile' };
     const tab = tabOf[s.screen];
     const navItem = (k, sc) => ({ go: () => this.go(sc), bg: tab === k ? A : 'transparent', fg: tab === k ? '#FDF3DC' : A });
-    const screens = [['intro', 'Intro / onboarding'], ['invite', 'Invitation reçue'], ['notifs', 'Notifications'], ['list', 'Mes hangouts'], ['empty', 'Accueil vide'], ['create', 'Nouveau hangout'], ['picker', 'Choisir invité·e'], ['sms', "SMS d'invitation"], ['improv', 'Hangout improvisé'], ['detail', 'Détail + matching'], ['ensemble', 'Session #Ensemble'], ['discover', 'Événements publics'], ['chatEmpty', 'Chat vide'], ['chat', 'Chat'], ['convo', 'Conversation'], ['profile', 'Profil / cercles']];
+    const screens = [['intro', 'Intro / onboarding'], ['invite', 'Accueil'], ['notifs', 'Notifications'], ['list', 'Mes hangouts'], ['empty', 'Accueil vide'], ['create', 'Nouveau hangout'], ['picker', 'Choisir invité·e'], ['sms', "SMS d'invitation"], ['improv', 'Hangout improvisé'], ['detail', 'Détail + matching'], ['ensemble', 'Session #Ensemble'], ['discover', 'Découvrir'], ['resa', 'Réservations'], ['chatEmpty', 'Chat vide'], ['chat', 'Chat'], ['convo', 'Conversation'], ['profile', 'Profil / cercles'], ['agenda', 'Agenda / dispos']];
     const index = screens.map(([k, label]) => ({ label, go: () => this.go(k, k === 'intro' ? { introStep: 0 } : null), bg: s.screen === k ? A : 'transparent', color: s.screen === k ? '#fff' : '#3A3533' }));
     const app = (this.props.mode ?? 'app') === 'app'; const phone = typeof window !== 'undefined' && window.innerWidth < 500;
     const ui = app ? { showIndex: false, pad: '0', pageBg: phone ? '#F4F4F4' : '#E9E6E3', w: phone ? '100vw' : '393px', h: phone ? '100dvh' : '852px', maxH: '100dvh', r1: phone ? '0' : '40px', r2: phone ? '0' : '40px', bezel: 'transparent', bp: '0', shadow: phone ? 'none' : '0 30px 80px rgba(60,30,20,.18)', chrome: phone ? 0 : 1 } : { showIndex: true, pad: '40px 24px', pageBg: '#E9E6E3', w: '393px', h: '852px', maxH: 'none', r1: '54px', r2: '44px', bezel: '#111', bp: '10px', shadow: '0 30px 80px rgba(60,30,20,.25)', chrome: 1 };
-    return { ui, index, showNav: !['convo', 'ensemble', 'intro'].includes(s.screen), nav: { home: navItem('home', 'list'), discover: navItem('discover', 'discover'), resa: navItem('resa', 'resa'), chat: navItem('chat', 'chat'), profile: navItem('profile', 'profile') }, ...this.screenVals(s, A) };
+    return { ui, index, showNav: !['convo', 'ensemble', 'intro'].includes(s.screen), nav: { home: navItem('home', 'invite'), discover: navItem('discover', 'discover'), resa: navItem('resa', 'resa'), chat: navItem('chat', 'chat'), profile: navItem('profile', 'profile') }, ...this.screenVals(s, A) };
+  }
+  agendaVals(s, A, set, sg, av) {
+    const view = s.agView || 'me', my = s.myAvail || ['0-3', '1-3', '3-1', '4-3', '5-0', '5-1', '5-2', '6-0', '6-1'];
+    const fr = ['Chloé', 'Lilou', 'Dan', 'Marie'], sel = s.agSel || ['Chloé', 'Lilou'];
+    const free = (n, d, sl) => ((d * 3 + sl * 2 + fr.indexOf(n) * 7 + d * sl) % 5) < 3;
+    const slots = ['Matin', 'Midi', 'Aprèm', 'Soir'], dn = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+    const pick = s.agPick;
+    const agRows = slots.map((label, sl) => ({ label, cells: dn.map((_, d) => {
+      const k = d + '-' + sl, me = my.includes(k), picked = pick === k;
+      if (view === 'me') return { t: me ? '✓' : '', bg: me ? A : '#F4F4F4', fg: '#fff', sh: 'none', tap: set({ myAvail: me ? my.filter(x => x !== k) : [...my, k] }) };
+      const c = sel.filter(n => free(n, d, sl)).length, all = sel.length && c === sel.length;
+      const match = me && all;
+      return { t: match ? '★' : (c ? String(c) : ''), bg: match ? A : c ? '#FDF3DC' : '#F4F4F4', fg: match ? '#fff' : A, sh: picked ? 'inset 0 0 0 2px #111' : 'none', tap: set({ agPick: picked ? null : k }) };
+    }) }));
+    const [pd, ps] = pick ? pick.split('-').map(Number) : [0, 0];
+    const hasSel = view === 'amis' && !!pick;
+    return {
+      agIsMe: view === 'me', agIsFr: view === 'amis', agMe: set({ agView: 'me', agPick: null }), agFr: set({ agView: 'amis' }),
+      agSeg: { m: sg(view === 'me'), f: sg(view === 'amis') },
+      agDays: dn.map((w, i) => ({ w, n: 6 + i })), agRows,
+      agLegend: view === 'me' ? [{ bg: A, t: 'Je suis dispo' }, { bg: '#F4F4F4', t: 'Pas dispo' }] : [{ bg: A, t: '★ Tout le monde dispo' }, { bg: '#FDF3DC', t: 'Nb d’ami·es dispo' }, { bg: '#F4F4F4', t: 'Personne' }],
+      agFriends: fr.map(n => { const on = sel.includes(n); return { name: n, img: av(n), ring: on ? A : 'transparent', o: on ? 1 : .45, fg: on ? '#111' : '#8A8583', toggle: set({ agSel: on ? sel.filter(x => x !== n) : [...sel, n] }) }; }),
+      agHasSel: hasSel, agSelTitle: (dn[pd] + ' ' + (6 + pd) + ' juil. · ' + slots[ps]).toUpperCase(),
+      agSelList: [{ name: 'Moi', img: av('Dan'), ok: my.includes(pd + '-' + ps) }, ...fr.map(n => ({ name: n, img: av(n), ok: free(n, pd, ps) }))].map(p => ({ ...p, st: p.ok ? 'Dispo' : 'Occupé·e', bg: p.ok ? A : '#F1EFEC', fg: p.ok ? '#fff' : '#8A8583' })),
+      agPropose: () => this.go('create', { day: 6 + pd, time: ['09:00', '12:30', '15:00', '19:00'][ps], invitees: fr.filter(n => sel.includes(n) && free(n, pd, ps)) })
+    };
   }
   screenVals(s, A) {
-    const set = (o) => () => this.setState(o);
-    const homeScreens = ['invite', 'list', 'create', 'picker', 'sms', 'detail', 'improv', 'empty'];
-    const is = {}; ['intro', 'notifs', 'chatEmpty', 'invite', 'list', 'empty', 'create', 'picker', 'sms', 'improv', 'detail', 'ensemble', 'discover', 'resa', 'chat', 'convo', 'profile'].forEach(k => is[k] = s.screen === k);
+    const set = (o) => () => this.setState(o); const avm = { 'Chloé': 'chloe', 'Dan': 'dan', 'Lilou': 'lilou', 'Danielle': 'lilou', 'Thiery': 'dan', 'Jaad': 'dan', 'Marie': 'lilou', 'Théo': 'dan', 'Shalom': 'chloe', 'Jules': 'dan', 'Isaure': 'chloe', 'Lucie': 'lilou' }; const av = (n) => this.R('img/' + (avm[n] || 'chloe') + '.png'); const sg = (on) => on ? { bg: '#fff', fg: A, sh: '0 1px 4px rgba(0,0,0,.08)' } : { bg: 'transparent', fg: '#C9A99F', sh: 'none' };
+    const homeScreens = ['invite', 'list', 'create', 'picker', 'sms', 'detail', 'improv', 'empty', 'notifs', 'discover', 'resa', 'chat', 'chatEmpty', 'profile', 'agenda'];
+    const is = {}; ['intro', 'notifs', 'chatEmpty', 'invite', 'list', 'empty', 'create', 'picker', 'sms', 'improv', 'detail', 'ensemble', 'discover', 'resa', 'chat', 'convo', 'profile', 'agenda'].forEach(k => is[k] = s.screen === k);
     const pill = (on) => ({ bg: on ? A : '#fff', fg: on ? '#fff' : A });
-    const statusOf = (st) => ({ status: st, isText: st === 'Accepté' || st === 'Indisponible', isPending: st === 'pending', isOk: st === 'ok', isNo: st === 'no' });
+    const statusOf = (st) => { const m = { 'Accepté': ['Accepté', A, '#fff'], ok: ['Accepté', A, '#fff'], 'Indisponible': ['Indisponible', '#F1EFEC', '#8A8583'], no: ['Refusé', '#F1EFEC', '#8A8583'], pending: ['En attente', '#FDF3DC', A] }[st]; return { sLabel: m[0], sBg: m[1], sFg: m[2] }; };
     const recu = [
       { img: this.R('img/affo.png'), circle: 'Intime', who: 'Chloé', text: 'vous invite à un hangout diner.', time: '18:00', st: s.answered === 'no' ? 'Indisponible' : s.answered === 'yes' ? 'Accepté' : 'pending' },
       { img: this.R('img/balade.png'), circle: 'Proche', who: 'Danielle', text: 'vous invite à un hangout Balade.', time: '18:00', st: 'Indisponible' },
@@ -525,14 +596,14 @@ class Component extends DCLogic {
       { img: this.R('img/balade.png'), circle: 'Proche', who: 'Danielle', text: 'Tu as invité Danielle à un hangout Balade.', time: '18:00', st: 'pending' },
       { img: this.R('img/cafe.png'), circle: 'Large', who: 'Thiery', text: 'Tu as invité Thiery à un hangout café.', time: '18:00', st: 'no' }];
     const fmap = { 'Tous': () => true, 'Accepté': h => h.st === 'Accepté' || h.st === 'ok', 'Refusé': h => h.st === 'Indisponible' || h.st === 'no' };
-    const hangouts = (s.dir === 'recu' ? recu : envoye).filter(fmap[s.filter]).map(h => ({ ...h, ...statusOf(h.st), open: () => this.go(h.who === 'Chloé' && h.st === 'pending' ? 'invite' : 'detail') }));
+    const hangouts = (s.dir === 'recu' ? recu : envoye).filter(fmap[s.filter]).map(h => ({ ...h, ...statusOf(h.st), avatar: av(h.who), open: () => this.go(h.who === 'Chloé' && h.st === 'pending' ? 'invite' : 'detail') }));
     const chipList = ['Diner', 'Café', 'Cinéma', 'Sport', 'Journaling', 'Administratif', 'Co-working', 'Sunday Brunch'];
     const friends = [['Jaad', 'Intime'], ['Chloé', 'Intime'], ['Thiery', 'Proche'], ['Danielle', 'Proche'], ['Shalom', 'Large']];
     const first = 5; // July 2026 starts Wednesday
     const days = []; for (let i = 0; i < 35; i++) { const n = i - 3 + 1; const inM = n >= 1 && n <= 31; const dn = inM ? n : (n < 1 ? 30 + n : n - 31); const sel = inM && n === s.day; days.push({ n: dn, bg: sel ? '#fff' : 'transparent', fg: sel ? '#111' : (inM ? '#fff' : '#E4E4E4'), pick: () => inM && this.setState({ day: n, cal: null }) }); }
     const dow = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
     const dateLabel = `${s.day} juil. 2026`;
-    const tList = ['17:30', '18:00', '18:30', '19:00', '19:30', '20:00'];
+    const tList = ['09:00', '12:30', '15:00', '17:30', '18:00', '18:30', '19:00', '19:30', '20:00'];
     const time = s.time || '17:30';
     const endT = tList[Math.min(tList.indexOf(time) + 4, tList.length - 1)] || '21:00';
     const circleName = { intime: 'Intime', proche: 'Proche', large: 'Large' };
@@ -546,17 +617,44 @@ class Component extends DCLogic {
     return {
       is, homeHeader: homeScreens.includes(s.screen), notif: s.notif, bellBadge: !s.answered,
       goList: () => this.go('list'), goDiscover: () => this.go('discover'), goCreate: () => this.go('create'), goDetail: () => this.go('detail'), goImprov: () => this.go('improv'), goPicker: () => this.go('picker'), goEnsemble: () => this.go('ensemble'), goConvo: () => this.go('convo'), goChat: () => this.go('chat'),
-      openNotif: () => this.go('notifs'),
+      homeTab: s.homeTab || 'h',
+      goHome: () => this.go('invite'), goProfile: () => this.go('profile'),
+      tabHangout: set({ homeTab: 'h' }), tabEvents: set({ homeTab: 'e' }),
+      seg: { h: (s.homeTab || 'h') === 'h' ? { bg: '#fff', fg: A, sh: '0 1px 4px rgba(0,0,0,.08)' } : { bg: 'transparent', fg: '#C9A99F', sh: 'none' }, e: s.homeTab === 'e' ? { bg: '#fff', fg: A, sh: '0 1px 4px rgba(0,0,0,.08)' } : { bg: 'transparent', fg: '#C9A99F', sh: 'none' } },
+      ...(() => {
+        const ha = s.homeAns || {}, ans = (k, v) => () => this.setState(p => ({ homeAns: { ...(p.homeAns || {}), [k]: v }, ...(k === 0 ? { answered: v } : {}) }));
+        const hang = [
+          ['img/diner.png', 'Dîner', 'Hangout dîner', 'Dim. 6 juil. · 18h00', 'img/chloe.png', 'Chloé Shanone', 'Cercle intime', 'Salad & Co, Lille', '2 participants', '« Ça faisait longtemps ! »'],
+          ['img/balade.png', 'Balade', 'Balade à la Citadelle', 'Sam. 5 juil. · 10h30', 'img/lilou.png', 'Danielle', 'Cercle proche', 'Parc de la Citadelle, Lille', '3 participants', '« Le temps est parfait pour marcher »'],
+          ['img/cafe.png', 'Café', 'Café & co-working', 'Jeu. 3 juil. · 09h00', 'img/dan.png', 'Thiery', 'Cercle large', 'Café Méricourt, Lille', '2 participants', '« On se motive ensemble ? »']
+        ].map(([img, tag, title, when, av, host, circle, place, people, quote], i) => { const a = i === 0 ? (s.answered || ha[0]) : ha[i]; return { img: this.R(img), avatar: this.R(av), tag, title, when, host, circle, place, people, quote, showActions: !a, showDone: !!a, primary: '✓ Accepter', secondary: '✕ Décliner', onPrimary: ans(i, 'yes'), onSecondary: ans(i, 'no'), doneLabel: a === 'yes' ? 'Accepté ✓' : 'Indisponible', doneCta: a === 'yes' ? 'Voir le détail ›' : 'Annuler', onDone: a === 'yes' ? () => this.go('detail') : () => this.setState(p => ({ homeAns: { ...(p.homeAns || {}), [i]: null }, ...(i === 0 ? { answered: null } : {}) })) }; });
+        const joined = s.joined || [];
+        const ev = [
+          ['img/affo.png', 'Dîner', 'Dîner partagé', "Aujourd'hui · 19h00", 'The Safe Place', 'Public · Gratuit', 'Vieux-Lille', '24 participants', 'Une grande tablée pour rencontrer du monde.'],
+          ['img/balade.png', 'Balade', 'Marche du dimanche', 'Dim. 6 juil. · 10h00', 'Girls Club', 'Privé', 'Bois de Boulogne, Lille', '12 participantes', 'Balade tranquille puis café en terrasse.'],
+          ['img/cafe.png', 'Atelier', 'Soirée jeux & rencontres', 'Ven. 4 juil. · 20h00', 'The Forge', 'Payant · Public', 'Wazemmes, Lille', '40 participants', 'Jeux de société et cartes #Ensemble.']
+        ].map(([img, tag, title, when, host, circle, place, people, quote]) => { const j = joined.includes(host); return { img: this.R(img), avatar: this.R('img/affo.png'), tag, title, when, host, circle, place, people, quote, showActions: !j, showDone: j, primary: 'Rejoindre', secondary: 'Détails', onPrimary: set({ joined: [...joined, host] }), onSecondary: () => this.go('discover'), doneLabel: 'Inscrit·e ✓', doneCta: 'Annuler', onDone: set({ joined: joined.filter(x => x !== host) }) }; });
+        const isE = s.homeTab === 'e';
+        const pending = hang.filter(c => c.showActions).length;
+        const up = [
+          ...hang.filter((c, i) => (i === 0 ? (s.answered || ha[0]) : ha[i]) === 'yes').map(c => ({ img: c.img, title: c.title, who: c.host, when: c.when, avatars: [c.avatar] })),
+          { img: this.R('img/affo.png'), title: 'Apéro rooftop', who: 'Moi + 3 ami·es', when: "Aujourd'hui · 18h30", avatars: [this.R('img/chloe.png'), this.R('img/dan.png'), this.R('img/lilou.png')] },
+          { img: this.R('img/cafe.png'), title: 'Café & discussion', who: 'Lilou', when: 'Mar. 8 juil. · 16h00', avatars: [this.R('img/lilou.png')] },
+          { img: this.R('img/balade.png'), title: 'Soirée jeux chez Marie', who: 'Moi + 4 ami·es', when: 'Sam. 25 juil. · 19h00', avatars: [this.R('img/lilou.png'), this.R('img/dan.png')] }
+        ];
+        return { upcoming: up, upcomingCount: up.length, showUpcoming: !isE, eventCards: ev, feed: isE ? ev : hang, feedTitle: isE ? 'ÉVÈNEMENTS À LILLE · 3' : 'INVITATIONS REÇUES · ' + pending, feedAll: () => this.go(isE ? 'discover' : 'list') };
+      })(),
+      openNotif: () => this.go('notifs'), goAgenda: () => this.go('agenda'), ...this.agendaVals(s, A, set, sg, av),
       introImg: this.R(`img/intro-${s.introStep}.png`), introNext: () => s.introStep >= 6 ? this.endIntro() : this.setState({ introStep: s.introStep + 1 }), skipIntro: this.endIntro,
       introDots: [0,1,2,3,4,5,6].map(i => ({ w: i === s.introStep ? '18px' : '6px', o: i === s.introStep ? 1 : .45 })),
       emptyAvatars: [this.R('img/lilou.png'), this.R('img/dan.png'), this.R('img/chloe.png')],
       notifCount: [0,1,2].filter(i => !s.notifAns[i]).length, notifBadge: [0,1,2].some(i => !s.notifAns[i]),
-      notifItems: [[this.R('img/affo.png'), 'Intime', 'Jaad', 'vous invite à un hangout diner.'], [this.R('img/balade.png'), 'Proche', 'Danielle', 'vous invite à un hangout Balade.'], [this.R('img/cafe.png'), 'Large', 'Thiery', 'vous invite à un hangout diner.']].map(([img, circle, who, text], i) => ({ img, circle, who, text, open: !s.notifAns[i], done: !!s.notifAns[i], status: s.notifAns[i] === 'yes' ? 'Accepté' : 'Indisponible', accept: () => this.setState(p => ({ notifAns: { ...p.notifAns, [i]: 'yes' } })), decline: () => this.setState(p => ({ notifAns: { ...p.notifAns, [i]: 'no' } })) })), openInvite: () => this.go('invite'),
+      notifItems: [[this.R('img/affo.png'), 'Intime', 'Jaad', 'vous invite à un hangout diner.'], [this.R('img/balade.png'), 'Proche', 'Danielle', 'vous invite à un hangout Balade.'], [this.R('img/cafe.png'), 'Large', 'Thiery', 'vous invite à un hangout diner.']].map(([img, circle, who, text], i) => ({ img, circle, who, text, avatar: av(who), open: !s.notifAns[i], done: !!s.notifAns[i], status: s.notifAns[i] === 'yes' ? 'Accepté' : 'Indisponible', accept: () => this.setState(p => ({ notifAns: { ...p.notifAns, [i]: 'yes' } })), decline: () => this.setState(p => ({ notifAns: { ...p.notifAns, [i]: 'no' } })) })), openInvite: () => this.go('invite'),
       inviteOpen: !s.answered, inviteDone: !!s.answered, inviteMsg: s.answered === 'yes' ? 'Hangout accepté ✓' : 'Chloé sera prévenue.',
       accept: set({ answered: 'yes' }), decline: set({ answered: 'no' }),
       dirLabel: s.dir === 'recu' ? 'Reçu' : 'Envoyé', toggleDir: set({ dir: s.dir === 'recu' ? 'envoye' : 'recu' }),
       filter: s.filter, filterOpen: s.filterOpen, toggleFilter: set({ filterOpen: !s.filterOpen }),
-      filterOpts: ['Tous', 'Accepté', 'Refusé'].map(l => ({ label: l, pick: set({ filter: l, filterOpen: false }) })), hangouts,
+      filterOpts: ['Tous', 'Accepté', 'Refusé'].map(l => ({ label: l, pick: set({ filter: l }), bg: s.filter === l ? A : '#fff', fg: s.filter === l ? '#fff' : '#8A8583' })), hangouts, listTitle: (s.dir === 'recu' ? 'REÇUS' : 'ENVOYÉS') + ' · ' + hangouts.length, dirRecu: set({ dir: 'recu' }), dirEnv: set({ dir: 'envoye' }), segDir: { r: sg(s.dir === 'recu'), e: sg(s.dir !== 'recu') },
       chips: chipList.map(l => ({ label: l, pick: set({ chip: s.chip === l ? null : l }), bg: s.chip === l ? A : '#fff', fg: s.chip === l ? '#fff' : '#C8C8C8' })),
       typeLabel: s.chip ? `Hangout ${s.chip.toLowerCase()}` : 'Type du hangout',
       inviteeLabel: s.invitees.length ? s.invitees.join(', ') : 'Mon invité.e',
@@ -569,7 +667,7 @@ class Component extends DCLogic {
       placeLabel: s.place || 'Choisir un lieu', placeOpen: s.placeOpen, togglePlace: set({ placeOpen: !s.placeOpen }),
       placeOpts: [['Réservation', 'Salad & Co, Lille · réservé'], ['Libre', 'Lieu libre']].map(([l, v]) => ({ label: l, pick: set({ place: v, placeOpen: false }) })),
       createHangout: () => { const who = s.invitees[0] || 'Jaad'; const type = (s.chip || 'Diner').toLowerCase(); this.setState(p => ({ sent: [{ img: this.R('img/diner.png'), circle: 'Intime', who, text: `Tu as invité ${s.invitees.join(', ') || who} à un hangout ${type}.`, time, st: 'pending' }, ...(p.sent || [])], dir: 'envoye', filter: 'Tous', invitees: [], chip: null, place: null })); this.go('list'); },
-      pickFriends: friends.map(([n, c]) => { const on = s.invitees.includes(n); return { name: n, circle: c, sub: 'Dispo ce week-end', check: on ? A : '#fff', toggle: set({ invitees: on ? s.invitees.filter(x => x !== n) : [...s.invitees, n] }) }; }),
+      pickFriends: friends.map(([n, c]) => { const on = s.invitees.includes(n); return { name: n, avatar: av(n), circle: c, sub: 'Dispo ce week-end', check: on ? A : '#fff', toggle: set({ invitees: on ? s.invitees.filter(x => x !== n) : [...s.invitees, n] }) }; }),
       contacts: [['ML', 'Marie L.'], ['TB', 'Théo B.']].map(([ini, name]) => ({ ini, name, sms: () => this.go('sms', { smsTo: name }) })),
       confirmPicker: () => this.go('create'), smsName: s.smsTo || 'Marie L.', sendSms: () => { this.setState(p => ({ sent: [{ img: this.R('img/balade.png'), circle: 'SMS', who: s.smsTo || 'Marie L.', text: `SMS envoyé à ${s.smsTo || 'Marie L.'} · soirée jeux.`, time: '19:00', st: 'pending' }, ...(p.sent || [])], dir: 'envoye' })); this.go('list'); },
       improvFriends: improvList.map(([n, img]) => { const on = s.improvTo.includes(n); return { name: n, img, ring: on ? A : 'transparent', toggle: set({ improvTo: on ? s.improvTo.filter(x => x !== n) : [...s.improvTo, n], improvSent: false }) }; }),
@@ -579,12 +677,12 @@ class Component extends DCLogic {
       levels: ['Léger', 'Profond', 'Intime'].map((l, i) => ({ label: l, pick: set({ level: i, card: 0 }), bg: s.level === i ? '#FDF3DC' : 'rgba(255,255,255,.18)', fg: s.level === i ? A : '#FDF3DC' })),
       nextCard: set({ card: (s.card + 1) % qs.length }), prevCard: set({ card: (s.card + qs.length - 1) % qs.length }),
       events: [[this.R('img/affo.png'), 'The Safe Place', 'vous invite à un hangout diner.', false, 'Public'], [this.R('img/balade.png'), 'Girls Club', 'vous invite à un hangout Balade.', false, 'Privé'], [this.R('img/cafe.png'), 'The Forge', 'vous invite à un hangout diner.', true, 'Public']].map(([img, who, text, paid, access]) => { const j = (s.joined || []).includes(who); return { img, who, text, paid, access, cta: j ? 'Inscrit·e ✓' : 'Plus de détails · Rejoindre', join: set({ joined: j ? (s.joined || []).filter(x => x !== who) : [...(s.joined || []), who] }) }; }),
-      chatFilters: ['Tous', 'Privé', 'Groupes'].map(l => ({ label: l, pick: set({ chatFilter: l }), bg: s.chatFilter === l ? A : '#fff', fg: s.chatFilter === l ? '#fff' : A })),
+      chatFilters: ['Tous', 'Privé', 'Groupes'].map(l => ({ label: l, pick: set({ chatFilter: l }), ...sg(s.chatFilter === l) })),
       chats: allChats.filter(c => s.chatFilter === 'Tous' || (s.chatFilter === 'Groupes') === c.g),
-      msgs: s.messages.map(m => ({ t: m.t, align: m.me ? 'flex-end' : 'flex-start', bg: m.me ? '#fff' : '#E7E6EB', radius: m.me ? '18px 18px 4px 18px' : '18px 18px 18px 4px' })),
+      msgs: s.messages.map(m => ({ t: m.t, align: m.me ? 'flex-end' : 'flex-start', bg: m.me ? A : '#fff', fg: m.me ? '#fff' : '#111', radius: m.me ? '18px 18px 4px 18px' : '18px 18px 18px 4px' })),
       draft: s.draft, onDraft: (e) => this.setState({ draft: e.target.value }), onKey: (e) => { if (e.key === 'Enter') sendMsg(); }, send: sendMsg,
-      circles: ['intime', 'proche', 'large'].map(k => ({ label: circleName[k], pick: set({ circle: k }), bg: s.circle === k ? A : '#BDBDBD', fg: s.circle === k ? A : '#BDBDBD' })),
-      circleLower: s.circle, circleFriends: circleData[s.circle].map(([name, sub]) => ({ name, sub }))
+      circles: ['intime', 'proche', 'large'].map(k => ({ label: circleName[k], pick: set({ circle: k }), ...sg(s.circle === k) })),
+      circleName: circleName[s.circle], circleTitle: 'CERCLE ' + circleName[s.circle].toUpperCase() + ' · ' + circleData[s.circle].length, circleFriends: circleData[s.circle].map(([name, sub]) => ({ name, sub, avatar: av(name) }))
     };
   }
 }
