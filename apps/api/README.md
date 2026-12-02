@@ -1,7 +1,12 @@
 # Intentional — Backend
 
 API de l'app **Intentional** (organiser des hangouts intentionnels entre ami·es).
-La référence fonctionnelle est la maquette [JxC-Lab/Intentional](https://github.com/JxC-Lab/Intentional).
+La référence fonctionnelle est la maquette de `design/maquettes`, à la racine du monorepo.
+
+> Ce dossier vient de `ThierryMa237/intentional-backend`, importé avec son historique. Depuis le monorepo,
+> les commandes ci-dessous se lancent dans `apps/api`. Sur Render, le **Root Directory** du service doit
+> pointer sur `apps/api`. Toute modification de route régénère le contrat :
+> `python scripts/export_openapi.py` (voir `packages/contract/README.md`).
 
 - **Prod** : https://intentional-backend-1.onrender.com — documentation interactive sur [`/docs`](https://intentional-backend-1.onrender.com/docs)
 - Stack : FastAPI · SQLAlchemy 2 · PostgreSQL · Alembic · JWT

@@ -3,14 +3,14 @@ name: mobile
 
 on:
   pull_request:
-    paths: ['mobile/**', '.github/workflows/mobile.yml']
+    paths: ['apps/mobile/**', '.github/workflows/mobile.yml']
   push:
     branches: [main]
-    paths: ['mobile/**', '.github/workflows/mobile.yml']
+    paths: ['apps/mobile/**', '.github/workflows/mobile.yml']
 
 defaults:
   run:
-    working-directory: mobile
+    working-directory: apps/mobile
 
 jobs:
   check:
@@ -21,7 +21,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: mobile/package-lock.json
+          cache-dependency-path: apps/mobile/package-lock.json
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
