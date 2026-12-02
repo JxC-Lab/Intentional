@@ -1,5 +1,5 @@
 import type {
-  Availability, ChatMessage, ContactMatch, Conversation, EventItem, Friend, Hangout, HangoutCreate,
+  Availability, ChatMessage, WeekAvailability, ContactMatch, Conversation, EventItem, Friend, Hangout, HangoutCreate,
   InviteLink, LocationShare, LocationUpdate, MatchingResult, Me, MePatch, ParticipantStatus,
   PurchaseVerify, Tokens, UUID,
 } from './types'
@@ -64,6 +64,12 @@ export interface IntentionalApi {
   listConversations(): Promise<Conversation[]>
   listMessages(conversationId: UUID): Promise<ChatMessage[]>
   sendMessage(conversationId: UUID, text: string): Promise<ChatMessage>
+  /** PROPOSED (agenda): `GET /me/availability?from&to`. */
+  getMyAvailability(range: { from: string; to: string }): Promise<Availability[]>
+  /** PROPOSED (agenda): `PUT /me/availability`, replaces the week. */
+  putMyAvailability(body: WeekAvailability): Promise<void>
+  /** PROPOSED (agenda): `GET /friends/availability?ids&from&to` — free/busy only, never details. */
+  getFriendsAvailability(ids: UUID[], range: { from: string; to: string }): Promise<Record<UUID, Availability[]>>
   /** PROPOSED (not in §6): preview common slots while filling the creation form. */
   previewMatching(body: { invitee_ids: UUID[]; search_from: string; search_to: string; duration_min: number }): Promise<MatchingResult>
 }

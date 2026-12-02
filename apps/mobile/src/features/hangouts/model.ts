@@ -34,3 +34,30 @@ export const matchesFilter = (s: RowStatus, filter: 'all' | 'accepted' | 'declin
 
 /** Start date to display: the confirmed slot, else the start of the search window. */
 export const displayStart = (h: Hangout) => new Date(h.confirmed_start ?? h.search_from ?? h.created_at)
+
+/** Pill shown for a row status (v2 `StatusPill`, replaces the text / ✓ / ✕ marks of v1). */
+export const statusPill = (s: RowStatus): { tone: 'accepted' | 'pending' | 'declined'; label: 'accepted' | 'declined' | 'refused' | 'pending' } => {
+  switch (s) {
+    case 'accepted':
+    case 'ok':
+      return { tone: 'accepted', label: 'accepted' }
+    case 'declined':
+      return { tone: 'declined', label: 'declined' }
+    case 'no':
+      return { tone: 'declined', label: 'refused' }
+    case 'pending':
+      return { tone: 'pending', label: 'pending' }
+  }
+}
+
+/**
+ * « À venir » on the home screen: not cancelled, confirmed or accepted by me, starting in the future,
+ * soonest first.
+ */
+export function upcoming(hangouts: Hangout[], meId: string, now = new Date()): Hangout[] {
+  return hangouts
+    .filter(h => h.status !== 'cancelled' && h.status !== 'done')
+    .filter(h => h.status === 'confirmed' || myParticipation(h, meId) === 'accepted')
+    .filter(h => displayStart(h) > now)
+    .sort((a, b) => displayStart(a).getTime() - displayStart(b).getTime())
+}

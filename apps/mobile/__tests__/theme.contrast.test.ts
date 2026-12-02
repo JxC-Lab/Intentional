@@ -21,6 +21,9 @@ const TEXT_PAIRS: Pair[] = [
   ['onPopover', 'popover'], ['onBubble', 'bubble'],
   ['onInverse', 'inverse'],
   ['success', 'surface'], ['success', 'bg'], ['warning', 'surface'], ['warning', 'bg'],
+  // Design v2: cream segmented control, status pills, secondary buttons, quotes in cards.
+  ['segInactive', 'cream'], ['textMuted', 'subtle'], ['textMuted', 'cream'],
+  ['textSecondary', 'surfaceInset'], ['textMuted', 'surfaceInset'],
 ]
 /** Non-text UI (icons, focus rings, controls) needs 3:1 (WCAG 1.4.11). */
 const UI_PAIRS: Pair[] = [['accent', 'bubble'], ['textMuted', 'bubble'], ['brand', 'surface']]

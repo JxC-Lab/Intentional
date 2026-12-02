@@ -133,4 +133,7 @@ export class HttpApi implements IntentionalApi {
   listMessages: IntentionalApi['listMessages'] = async () => this.notInV1()
   sendMessage: IntentionalApi['sendMessage'] = async () => this.notInV1()
   previewMatching: IntentionalApi['previewMatching'] = async () => this.notInV1()
+  getMyAvailability: IntentionalApi['getMyAvailability'] = async () => this.notInV1()
+  putMyAvailability: IntentionalApi['putMyAvailability'] = async () => this.notInV1()
+  getFriendsAvailability: IntentionalApi['getFriendsAvailability'] = async () => this.notInV1()
 }

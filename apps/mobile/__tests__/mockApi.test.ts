@@ -85,3 +85,24 @@ test('void endpoints resolve (regression: cloning `undefined` threw)', async () 
   await expect(a.stopLocationShare('s-1')).resolves.toBeUndefined()
   await expect(a.cancelHangout('h-danielle-out')).resolves.toBeUndefined()
 })
+
+test('agenda: my week is replaced, friends only expose free/busy intervals', async () => {
+  const a = api()
+  const monday = new Date()
+  monday.setHours(0, 0, 0, 0)
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7))
+  const sunday = new Date(monday)
+  sunday.setDate(sunday.getDate() + 7)
+  const range = { from: monday.toISOString(), to: sunday.toISOString() }
+  const slot = { slot_start: new Date(monday.getTime() + 9 * 3_600_000).toISOString(), slot_end: new Date(monday.getTime() + 11 * 3_600_000).toISOString() }
+
+  await a.putMyAvailability({ ...range, slots: [slot] })
+  expect(await a.getMyAvailability(range)).toEqual([slot])
+
+  const friends = await a.getFriendsAvailability(['u-chloe', 'u-stranger'], range)
+  expect(Object.keys(friends)).toEqual(['u-chloe'])
+  expect(friends['u-chloe']!.length).toBeGreaterThan(0)
+  for (const s of friends['u-chloe']!) expect(Object.keys(s).sort()).toEqual(['slot_end', 'slot_start'])
+
+  await expect(a.putMyAvailability({ ...range, slots: [{ slot_start: range.to, slot_end: new Date(sunday.getTime() + 3_600_000).toISOString() }] })).rejects.toMatchObject({ status: 422 })
+})

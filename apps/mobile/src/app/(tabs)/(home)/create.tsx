@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
-import { router } from 'expo-router'
-import { useState } from 'react'
+import { router, useLocalSearchParams } from 'expo-router'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ScrollView, TextInput, View } from 'react-native'
 import { api, ApiError } from '@/api'
 import { useCreateHangout, useFriends } from '@/api/hooks'
-import { AddIcon, CalendarCheckIcon, DocIcon, PeopleIcon, PinIcon, SortIcon } from '@/components/icons'
-import { Body, Pill, PrimaryButton, Screen, Segmented, Tap } from '@/components/ui'
+import { AddIcon, CalendarCheckIcon, DocIcon, PinIcon, UsersIcon } from '@/components/icons'
+import { Sheet } from '@/components/Sheet'
+import { Body, Card, CreamSegmented, Pill, PrimaryButton, Screen, Tap } from '@/components/ui'
 import { createStyles, Txt, useTheme } from '@/design-system'
 import { Calendar } from '@/features/create/Calendar'
 import { useDraft } from '@/features/create/DraftProvider'
@@ -25,19 +26,53 @@ const minutes = (hhmm: string) => {
   const [h, m] = hhmm.split(':').map(Number)
   return (h ?? 0) * 60 + (m ?? 0)
 }
+const hhmm = (d: Date) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+const startOfDay = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate())
 
-type Popover = null | 'start' | 'end' | 'startTime' | 'endTime' | 'place'
+type SheetKind = null | 'start' | 'end' | 'startTime' | 'endTime' | 'place'
 
-/** "Nouveau hangout" (planned) — `POST /hangouts`, then SMS invitations for contacts not on the app. */
+/** Labelled field card of the form. */
+function Field({ label, icon, children, onPress, a11y }: { label: string; icon?: ReactNode; children: ReactNode; onPress?: () => void; a11y?: string }) {
+  const inner = (
+    <>
+      <Txt size={11} weight="600" color="textMuted" style={{ marginBottom: 4 }}>{label}</Txt>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        {icon}
+        <View style={{ flex: 1, minWidth: 0 }}>{children}</View>
+      </View>
+    </>
+  )
+  return <Card padding={{ v: 12, h: 16 }} onPress={onPress} accessibilityLabel={a11y}>{inner}</Card>
+}
+
+/**
+ * « Nouveau hangout » (planned) — `POST /hangouts`, then SMS invitations for contacts not on the app.
+ * Accepts `start` (ISO) and `invitees` (comma-separated ids) from « Proposer ce créneau » in the Agenda.
+ */
 export default function CreateHangout() {
   const s = useStyles()
   const { colors } = useTheme()
   const { draft, update, reset, setOutbox } = useDraft()
   const friends = useFriends()
   const create = useCreateHangout()
-  const [open, setOpen] = useState<Popover>(null)
+  const params = useLocalSearchParams<{ start?: string; invitees?: string }>()
+  const [sheet, setSheet] = useState<SheetKind>(null)
   const [error, setError] = useState<string | null>(null)
-  const toggle = (p: Popover) => setOpen(open === p ? null : p)
+
+  // Agenda → « Proposer ce créneau »: pre-fill the window and the invitees once per proposal.
+  const proposalKey = params.start ? `${params.start}|${params.invitees ?? ''}` : null
+  const seenProposal = useRef<string | null>(null)
+  useEffect(() => {
+    if (!proposalKey || proposalKey === seenProposal.current || !params.start) return
+    seenProposal.current = proposalKey
+    const start = new Date(params.start)
+    if (Number.isNaN(start.getTime())) return
+    const end = new Date(Math.min(start.getTime() + 2 * 3_600_000, withTime(start, '23:00').getTime()))
+    update({
+      startDay: startOfDay(start), endDay: startOfDay(start), startTime: hhmm(start), endTime: hhmm(end),
+      inviteeIds: params.invitees ? params.invitees.split(',').filter(Boolean) : draft.inviteeIds,
+    })
+  }, [proposalKey, params.start, params.invitees, update, draft.inviteeIds])
 
   const duration = Math.max(15, minutes(draft.endTime) - minutes(draft.startTime) || 60)
   const window = { search_from: withTime(draft.startDay, draft.startTime).toISOString(), search_to: withTime(draft.endDay, draft.endTime).toISOString() }
@@ -71,32 +106,24 @@ export default function CreateHangout() {
       if (externals.length) {
         setOutbox({ hangoutId: h.id, names: externals.map(e => e.name) })
         router.replace('/sms')
-      } else router.navigate({ pathname: '/', params: { dir: 'sent' } })
+      } else router.navigate({ pathname: '/list', params: { dir: 'sent' } })
     } catch (e) {
       setError(e instanceof ApiError ? e.message : strings.common.error)
     }
   }
 
-  const dateChip = (key: 'start' | 'end', value: Date) => (
-    <View style={s.dateRow}>
-      <Txt size={14} color="textMuted" numberOfLines={1} style={{ minWidth: 42 }}>{key === 'start' ? strings.create.start : strings.create.end}</Txt>
-      <Tap onPress={() => toggle(key)} style={s.inset} accessibilityLabel={`${key === 'start' ? strings.create.start : strings.create.end} ${formatDate(value)}`} accessibilityState={{ expanded: open === key }}>
-        <Txt size={14} align="center">{formatDate(value)}</Txt>
-      </Tap>
-    </View>
-  )
-  const timeChip = (key: 'startTime' | 'endTime') => (
-    <Tap onPress={() => toggle(key)} style={s.timeChip} accessibilityState={{ expanded: open === key }}>
-      <Txt size={14}>{t(strings.create.at, { time: draft[key] })}</Txt>
+  const chip = (key: Exclude<SheetKind, null | 'place'>, text: string, a11y: string) => (
+    <Tap onPress={() => setSheet(key)} style={s.chip} accessibilityLabel={`${a11y}, ${text}`}>
+      <Txt size={14} align="center">{text}</Txt>
     </Tap>
   )
 
   return (
     <Screen>
       <HomeHeader />
-      <Body contentStyle={{ paddingTop: 16, paddingHorizontal: 30 }}>
-        <Segmented
-          style={{ marginBottom: 14 }}
+      <Body>
+        <CreamSegmented
+          style={{ marginBottom: 18 }}
           value="planned"
           onChange={() => router.replace('/improv')}
           options={[{ value: 'planned', label: strings.create.planned }, { value: 'improv', label: strings.create.improvised }]}
@@ -107,18 +134,22 @@ export default function CreateHangout() {
           ))}
         </View>
 
-        <View style={{ gap: 14 }}>
-          <View style={s.bigPill}>
+        <View style={{ gap: 10 }}>
+          <Field label={strings.create.typeLabel}>
             <Txt size={16} color={draft.category ? 'text' : 'textMuted'}>{draft.category ? t(strings.create.typeValue, { category: draft.category.toLowerCase() }) : strings.create.typePlaceholder}</Txt>
-          </View>
+          </Field>
 
-          <Tap onPress={() => router.push('/picker')} style={{ flexDirection: 'row', height: 62 }} accessibilityLabel={names.length ? joinNames(names) : strings.create.invitee}>
-            <View style={s.peopleIcon}><PeopleIcon color={colors.accent} fill={colors.surface} /></View>
-            <View style={s.inviteeField}>
+          <Field
+            label={strings.create.inviteesLabel}
+            icon={<UsersIcon size={18} color={colors.accent} />}
+            onPress={() => router.push('/picker')}
+            a11y={`${strings.create.inviteesLabel}: ${names.length ? joinNames(names) : strings.create.invitee}`}
+          >
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Txt size={15} numberOfLines={1} style={{ flex: 1 }} color={names.length ? 'text' : 'textMuted'}>{names.length ? names.join(', ') : strings.create.invitee}</Txt>
-              <AddIcon color={colors.textMuted} />
+              <AddIcon size={20} color={colors.accent} />
             </View>
-          </Tap>
+          </Field>
 
           {draft.inviteeIds.length > 0 && (preview.data || preview.isFetching) ? (
             <View style={s.matchBanner} accessibilityLiveRegion="polite">
@@ -130,112 +161,94 @@ export default function CreateHangout() {
             </View>
           ) : null}
 
-          <View style={{ flexDirection: 'row', gap: 4, minHeight: 88 }}>
-            <View style={[s.dateBox, { flex: 1.7, borderTopLeftRadius: 30, borderBottomLeftRadius: 30, paddingLeft: 16, paddingRight: 10 }]}>
-              {dateChip('start', draft.startDay)}
-              {dateChip('end', draft.endDay)}
+          <Field label={strings.create.whenLabel}>
+            <View style={{ gap: 8 }}>
+              {(['start', 'end'] as const).map(k => (
+                <View key={k} style={s.whenRow}>
+                  <Txt size={13} color="textMuted" numberOfLines={1} style={{ width: 44 }}>{k === 'start' ? strings.create.start : strings.create.end}</Txt>
+                  {chip(k, formatDate(k === 'start' ? draft.startDay : draft.endDay), k === 'start' ? strings.create.startDay : strings.create.endDay)}
+                  {chip(k === 'start' ? 'startTime' : 'endTime', t(strings.create.at, { time: k === 'start' ? draft.startTime : draft.endTime }), k === 'start' ? strings.create.startTime : strings.create.endTime)}
+                </View>
+              ))}
             </View>
-            <View style={[s.dateBox, { flex: 1, borderTopRightRadius: 30, borderBottomRightRadius: 30, alignItems: 'flex-end', paddingHorizontal: 14 }]}>
-              {timeChip('startTime')}
-              {timeChip('endTime')}
-            </View>
-          </View>
+          </Field>
 
-          {open === 'start' || open === 'end' ? (
-            <View style={s.popoverAnchor}>
-              <Calendar
-                value={open === 'start' ? draft.startDay : draft.endDay}
-                min={open === 'start' ? new Date() : draft.startDay}
-                onPick={d => {
-                  if (open === 'start') update({ startDay: d, endDay: d > draft.endDay ? d : draft.endDay })
-                  else update({ endDay: d })
-                  setOpen(null)
-                }}
-              />
-            </View>
-          ) : null}
-          {open === 'startTime' || open === 'endTime' ? (
-            <View style={[s.popoverAnchor, { alignItems: 'flex-end' }]}>
-              <View style={s.timeList}>
-                <ScrollView nestedScrollEnabled style={{ maxHeight: 180 }} contentContainerStyle={{ paddingVertical: 6 }}>
-                  {TIMES.map(time => {
-                    const on = draft[open] === time
-                    return (
-                      <Tap key={time} hitSlop={0} onPress={() => { update({ [open]: time }); setOpen(null) }} accessibilityState={{ selected: on }} style={{ paddingVertical: 4, alignItems: 'center' }}>
-                        <Txt size={on ? 16 : 13} weight={on ? '700' : '500'} color="onPopover">{time}</Txt>
-                      </Tap>
-                    )
-                  })}
-                </ScrollView>
-              </View>
-            </View>
-          ) : null}
-
-          <View>
-            <Tap onPress={() => toggle('place')} style={s.rowPill} accessibilityState={{ expanded: open === 'place' }}>
-              <PinIcon size={16} color={colors.accent} />
-              <Txt size={16} style={{ flex: 1 }} color={draft.place ? 'text' : 'textMuted'} numberOfLines={1}>{draft.place ?? strings.create.place}</Txt>
-              <SortIcon width={10} color={colors.textMuted} />
-            </Tap>
-            {open === 'place' ? (
-              <View style={s.placeMenu} accessibilityRole="menu">
-                <Tap accessibilityRole="menuitem" disabled accessibilityState={{ disabled: true }} onPress={() => {}}>
-                  <Txt size={13} weight="700" color="onPopover" style={{ opacity: 0.6 }}>{strings.create.placeReservation} · {strings.create.soon}</Txt>
-                </Tap>
-                <Tap accessibilityRole="menuitem" onPress={() => { update({ place: draft.place ?? '' }); setOpen(null) }}>
-                  <Txt size={13} weight="700" color="onPopover">{strings.create.placeFree}</Txt>
-                </Tap>
-              </View>
-            ) : null}
-            {draft.place !== null ? (
+          <Field label={strings.create.placeLabel} icon={<PinIcon size={16} color={colors.accent} />} onPress={draft.place === null ? () => setSheet('place') : undefined} a11y={draft.place === null ? strings.create.place : undefined}>
+            {draft.place === null ? (
+              <Txt size={15} color="textMuted">{strings.create.place}</Txt>
+            ) : (
               <TextInput
                 value={draft.place}
                 onChangeText={place => update({ place })}
                 placeholder={strings.create.placeFreeValue}
                 placeholderTextColor={colors.textMuted}
                 accessibilityLabel={strings.create.place}
-                style={[s.input, { marginTop: 8 }]}
+                style={s.input}
               />
-            ) : null}
-          </View>
+            )}
+          </Field>
 
-          <View style={s.rowPill}>
-            <DocIcon size={16} color={colors.accent} fill={colors.surface} />
+          <Field label={strings.create.descriptionLabel} icon={<DocIcon size={16} color={colors.accent} fill={colors.surface} />}>
             <TextInput
               value={draft.description}
               onChangeText={description => update({ description })}
               placeholder={strings.create.description}
-              placeholderTextColor={colors.text}
+              placeholderTextColor={colors.textMuted}
               accessibilityLabel={strings.create.description}
-              style={{ flex: 1, fontFamily: 'Montserrat_500Medium', fontSize: 16, color: colors.text, paddingVertical: 0 }}
+              style={s.input}
               maxLength={280}
             />
-          </View>
-          <View style={[s.rowPill, { paddingHorizontal: 38 }]} accessibilityState={{ disabled: true }}>
-            <Txt size={16}>{strings.create.image}<Txt size={16} color="textMuted"> {strings.common.optional}</Txt></Txt>
-          </View>
+          </Field>
+
+          <Card padding={{ v: 14, h: 16 }} style={{ opacity: 0.7 }}>
+            <Txt size={15}>{strings.create.image}<Txt size={15} color="textMuted"> {strings.common.optional}</Txt></Txt>
+          </Card>
         </View>
 
         {error ? <Txt size={12} color="accent" align="center" style={{ marginTop: 14 }} accessibilityLiveRegion="assertive">{error}</Txt> : null}
-        <PrimaryButton label={strings.create.submit} onPress={submit} loading={create.isPending} size={17} style={{ marginTop: 26 }} />
+        <PrimaryButton block label={strings.create.submit} onPress={submit} loading={create.isPending} style={{ marginTop: 22 }} />
       </Body>
+
+      <Sheet visible={sheet === 'start' || sheet === 'end'} title={sheet === 'end' ? strings.create.endDay : strings.create.startDay} onClose={() => setSheet(null)}>
+        {sheet === 'start' || sheet === 'end' ? (
+          <Calendar
+            value={sheet === 'start' ? draft.startDay : draft.endDay}
+            min={sheet === 'start' ? new Date() : draft.startDay}
+            onPick={d => {
+              if (sheet === 'start') update({ startDay: d, endDay: d > draft.endDay ? d : draft.endDay })
+              else update({ endDay: d })
+              setSheet(null)
+            }}
+          />
+        ) : null}
+      </Sheet>
+
+      <Sheet visible={sheet === 'startTime' || sheet === 'endTime'} title={sheet === 'endTime' ? strings.create.endTime : strings.create.startTime} onClose={() => setSheet(null)}>
+        <ScrollView style={{ maxHeight: 320 }} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          {sheet === 'startTime' || sheet === 'endTime' ? TIMES.map(time => (
+            <Pill key={time} label={time} on={draft[sheet] === time} onPress={() => { update({ [sheet]: time }); setSheet(null) }} />
+          )) : null}
+        </ScrollView>
+      </Sheet>
+
+      <Sheet visible={sheet === 'place'} title={strings.create.place} onClose={() => setSheet(null)}>
+        <View style={{ gap: 10 }}>
+          <Card padding={14} style={{ opacity: 0.5 }}>
+            <Txt size={14} weight="600">{strings.create.placeReservation} · {strings.create.soon}</Txt>
+          </Card>
+          <Card padding={14} onPress={() => { update({ place: '' }); setSheet(null) }}>
+            <Txt size={14} weight="600" color="accent">{strings.create.placeFree}</Txt>
+          </Card>
+        </View>
+      </Sheet>
     </Screen>
   )
 }
 
 const useStyles = createStyles(c => ({
-  chips: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 6, columnGap: 7, justifyContent: 'center', marginBottom: 20 },
-  bigPill: { backgroundColor: c.surface, borderRadius: 31, minHeight: 62, justifyContent: 'center', paddingHorizontal: 30 },
-  peopleIcon: { width: 84, height: 62, borderRadius: 31, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center', zIndex: 1, borderRightWidth: 4, borderRightColor: c.bg },
-  inviteeField: { flex: 1, marginLeft: -12, height: 62, borderRadius: 31, backgroundColor: c.surface, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 36, paddingRight: 18 },
-  matchBanner: { backgroundColor: c.cream, borderWidth: 1.5, borderColor: c.accent, borderRadius: 20, paddingVertical: 10, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 10 },
-  dateBox: { backgroundColor: c.surface, justifyContent: 'center', gap: 8, paddingVertical: 12 },
-  dateRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  inset: { flex: 1, backgroundColor: c.surfaceInset, borderRadius: 10, paddingVertical: 2 },
-  timeChip: { backgroundColor: c.surfaceInset, borderRadius: 10, paddingVertical: 2, paddingHorizontal: 10 },
-  popoverAnchor: { marginTop: -8, zIndex: 6 },
-  timeList: { width: 110, backgroundColor: c.popover, borderRadius: 6, overflow: 'hidden' },
-  rowPill: { backgroundColor: c.surface, borderRadius: 26, minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 20 },
-  placeMenu: { position: 'absolute', right: 14, top: 14, backgroundColor: c.popover, borderRadius: 6, paddingVertical: 8, paddingHorizontal: 20, gap: 8, zIndex: 6 },
-  input: { backgroundColor: c.surface, borderRadius: 26, height: 48, paddingHorizontal: 20, fontFamily: 'Montserrat_500Medium', fontSize: 15, color: c.text },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, justifyContent: 'center', marginBottom: 18 },
+  matchBanner: { backgroundColor: c.cream, borderWidth: 1.5, borderColor: c.accent, borderRadius: 18, paddingVertical: 10, paddingHorizontal: 16, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  whenRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  chip: { flex: 1, backgroundColor: c.surfaceInset, borderRadius: 10, paddingVertical: 8, minHeight: 36, justifyContent: 'center' },
+  input: { fontFamily: 'Montserrat_500Medium', fontSize: 15, color: c.text, paddingVertical: 2 },
 }))

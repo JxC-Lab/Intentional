@@ -1,9 +1,11 @@
+import { LinearGradient } from 'expo-linear-gradient'
 import { router, useLocalSearchParams } from 'expo-router'
 import { View } from 'react-native'
 import { useCancelHangout, useConfirmHangout, useConversations, useHangout, useMatching, useMe } from '@/api/hooks'
 import type { Hangout, MatchingResult } from '@/api/types'
 import { Photo } from '@/components/Photo'
-import { BackButton, Body, ErrorState, Loading, Screen, Tap } from '@/components/ui'
+import { Body, Card, ErrorState, Loading, Screen, Tap } from '@/components/ui'
+import { ChevronLeftIcon, ClockIcon, PinIcon, UsersIcon } from '@/components/icons'
 import { createStyles, Txt, useTheme } from '@/design-system'
 import { otherNames } from '@/features/hangouts/model'
 import { HomeHeader } from '@/features/nav/HomeHeader'
@@ -25,7 +27,7 @@ function DayStrip({ slots }: { slots: MatchingResult['slots'] }) {
       {days.map(d => {
         const on = withSlots.has(dayKey(d))
         return (
-          <View key={d.getTime()} style={{ flex: 1, borderRadius: 8, paddingVertical: 6, alignItems: 'center', backgroundColor: on ? colors.accent : colors.surface }}>
+          <View key={d.getTime()} style={{ flex: 1, borderRadius: 8, paddingVertical: 6, alignItems: 'center', backgroundColor: on ? colors.accent : colors.surface, borderWidth: on ? 0 : 1, borderColor: colors.cardBorder }}>
             <Txt size={10} weight="600" color={on ? 'onAccent' : 'textMuted'} maxFontSizeMultiplier={1.3}>{shortDay(d)}</Txt>
           </View>
         )
@@ -96,21 +98,21 @@ export default function HangoutDetail() {
     const others = otherNames(h, meId)
     const contact = h.creator.id === meId ? others[0] : h.creator.display_name.split(' ')[0]
     const conversation = conversations.data?.find(c => c.title === contact)
-    const dot = <Txt color="accent">●</Txt>
 
     return (
-      <Body contentStyle={{ paddingBottom: 120 }}>
+      <Body contentStyle={{ paddingTop: 0, paddingHorizontal: 0 }}>
         <View style={{ height: 190 }}>
           <Photo uri={h.image_url} placeholderColor="#333" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
-          <View style={{ position: 'absolute', left: 18, top: 14 }}><BackButton onPress={() => router.back()} /></View>
+          <LinearGradient colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.5)']} locations={[0.35, 1]} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} />
+          <Tap onPress={() => router.back()} accessibilityLabel={strings.common.back} style={s.back}><ChevronLeftIcon color={colors.accent} /></Tap>
           <Txt size={22} weight="700" style={{ position: 'absolute', left: 24, bottom: 14, color: '#fff', textShadowColor: 'rgba(0,0,0,.4)', textShadowRadius: 8 }} accessibilityRole="header">{h.title}</Txt>
         </View>
-        <View style={{ paddingVertical: 18, paddingHorizontal: 22, gap: 12 }}>
-          <View style={s.infoCard}>
-            {h.place_name ? <View style={s.infoRow}>{dot}<Txt size={13}>{h.place_name}</Txt></View> : null}
-            {start ? <View style={s.infoRow}>{dot}<Txt size={13}>{formatSlot(start)}{end ? ` – ${formatTime(end)}` : ''}</Txt></View> : null}
-            <View style={s.infoRow}>{dot}<Txt size={13} style={{ flex: 1 }}>{joinNames([...others, strings.common.you])}</Txt></View>
-          </View>
+        <View style={{ paddingVertical: 18, paddingHorizontal: 18, gap: 12 }}>
+          <Card padding={{ v: 14, h: 16 }} style={{ gap: 9 }}>
+            {h.place_name ? <View style={s.infoRow}><PinIcon size={14} color={colors.accent} /><Txt size={13}>{h.place_name}</Txt></View> : null}
+            {start ? <View style={s.infoRow}><ClockIcon size={14} color={colors.accent} /><Txt size={13}>{formatSlot(start)}{end ? ` – ${formatTime(end)}` : ''}</Txt></View> : null}
+            <View style={s.infoRow}><UsersIcon size={14} color={colors.accent} /><Txt size={13} style={{ flex: 1 }}>{joinNames([...others, strings.common.you])}</Txt></View>
+          </Card>
           {h.status !== 'cancelled' ? <MatchingCard h={h} meId={meId} /> : null}
           <Tap onPress={() => router.push(`/ensemble/${h.id}`)} style={[s.ensemble, { backgroundColor: colors.inverse }]}>
             <View>
@@ -120,9 +122,9 @@ export default function HangoutDetail() {
             <Txt size={22} style={{ color: colors.brand }}>›</Txt>
           </Tap>
           {contact ? (
-            <Tap onPress={() => router.push(conversation ? `/chat/${conversation.id}` : '/chat')} style={s.write}>
+            <Card padding={{ v: 14, h: 16 }} onPress={() => router.push(conversation ? `/chat/${conversation.id}` : '/chat')}>
               <Txt size={14} weight="600" color="accent">{t(strings.detail.write, { name: contact })}</Txt>
-            </Tap>
+            </Card>
           ) : null}
           {h.creator.id === meId && h.status !== 'cancelled' ? (
             <Tap onPress={() => cancel.mutate(undefined, { onSuccess: () => router.back() })} style={{ alignSelf: 'center', paddingVertical: 8 }}>
@@ -143,9 +145,8 @@ export default function HangoutDetail() {
 }
 
 const useStyles = createStyles(c => ({
-  infoCard: { backgroundColor: c.surface, borderRadius: 22, paddingVertical: 16, paddingHorizontal: 18, gap: 8 },
-  infoRow: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  matchCard: { backgroundColor: c.cream, borderWidth: 1.5, borderColor: c.accent, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 18 },
-  ensemble: { borderRadius: 22, paddingVertical: 16, paddingHorizontal: 18, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  write: { backgroundColor: c.surface, borderRadius: 22, paddingVertical: 14, paddingHorizontal: 18 },
+  back: { position: 'absolute', left: 14, top: 12, width: 40, height: 40, borderRadius: 20, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' },
+  infoRow: { flexDirection: 'row', gap: 10, alignItems: 'center' },
+  matchCard: { backgroundColor: c.cream, borderWidth: 1.5, borderColor: c.accent, borderRadius: 18, paddingVertical: 14, paddingHorizontal: 16 },
+  ensemble: { borderRadius: 18, paddingVertical: 16, paddingHorizontal: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
 }))

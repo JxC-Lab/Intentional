@@ -3,8 +3,7 @@ import { useState } from 'react'
 import { Linking, ScrollView, View } from 'react-native'
 import { useFriends, useMe } from '@/api/hooks'
 import { PinFilledIcon, SendIcon } from '@/components/icons'
-import { Photo } from '@/components/Photo'
-import { Body, Loading, Pill, Screen, Segmented, Tap } from '@/components/ui'
+import { Avatar, Body, Card, CreamSegmented, Loading, Pill, Screen, Tap } from '@/components/ui'
 import { createStyles, Txt, useTheme } from '@/design-system'
 import { MiniMap } from '@/features/improv/MiniMap'
 import { useCurrentPlace, useLocationShare } from '@/features/improv/useLocationShare'
@@ -39,8 +38,8 @@ export default function Improv() {
   return (
     <Screen>
       <HomeHeader />
-      <Body contentStyle={{ paddingTop: 16, paddingHorizontal: 26, gap: 14 }}>
-        <Segmented
+      <Body contentStyle={{ gap: 14 }}>
+        <CreamSegmented
           value="improv"
           onChange={() => router.replace('/create')}
           options={[{ value: 'planned', label: strings.create.planned }, { value: 'improv', label: strings.create.improvised }]}
@@ -74,7 +73,7 @@ export default function Improv() {
               return (
                 <Tap key={f.id} disabled={!!share} onPress={() => setTo(on ? to.filter(x => x !== f.id) : [...to, f.id])} accessibilityRole="checkbox" accessibilityState={{ checked: on }} style={{ alignItems: 'center', gap: 6 }}>
                   <View style={{ borderWidth: 3, borderColor: on ? colors.accent : 'transparent', borderRadius: 31 }}>
-                    <Photo uri={f.avatar_url} style={{ width: 56, height: 56, borderRadius: 28 }} />
+                    <Avatar uri={f.avatar_url} name={f.display_name} size={56} />
                   </View>
                   <Txt size={12} weight="600">{f.display_name}</Txt>
                 </Tap>
@@ -85,7 +84,7 @@ export default function Improv() {
 
         <Txt size={12} weight="600" color="textMuted">{strings.improv.duration}</Txt>
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          {DURATIONS.map(d => <Pill key={d} label={formatDuration(d)} on={duration === d} onPress={() => !share && setDuration(d)} size={13} padH={10} offColor="accent" />)}
+          {DURATIONS.map(d => <Pill key={d} label={formatDuration(d)} on={duration === d} onPress={() => !share && setDuration(d)} />)}
         </View>
 
         {share ? (
@@ -102,7 +101,7 @@ export default function Improv() {
         {error ? <Txt size={12} color="accent" accessibilityLiveRegion="assertive">{error}</Txt> : null}
 
         {share && update ? (
-          <View style={s.preview} accessibilityLiveRegion="polite">
+          <Card padding={16} style={s.preview}>
             <Txt size={11} weight="600" color="textMuted" style={{ marginBottom: 8 }}>{t(strings.improv.preview, { names: joinNames(toNames) })}</Txt>
             <Txt size={15} weight="700" color="accent">{t(strings.improv.near, { name: me.data?.display_name ?? '' })}</Txt>
             <Txt size={12} color="textSecondary" style={{ marginTop: 2 }}>{t(strings.improv.distance, { place: update.place_name ?? placeName, distance: formatDistance(update.distance_m) })}</Txt>
@@ -115,7 +114,7 @@ export default function Improv() {
               <View style={[s.fakeBtn, { backgroundColor: colors.accent }]}><Txt size={12} weight="600" color="onAccent">{strings.improv.join}</Txt></View>
               <View style={[s.fakeBtn, { backgroundColor: colors.cream }]}><Txt size={12} weight="600" color="accent">{strings.improv.later}</Txt></View>
             </View>
-          </View>
+          </Card>
         ) : null}
 
         <Txt size={11} color="textMuted">{t(strings.improv.privacy, { duration: formatDuration(duration) })}</Txt>
@@ -125,9 +124,9 @@ export default function Improv() {
 }
 
 const useStyles = createStyles(c => ({
-  placeCard: { backgroundColor: c.accent, borderRadius: 28, paddingVertical: 18, paddingHorizontal: 20, flexDirection: 'row', gap: 14, alignItems: 'center' },
-  shareBtn: { backgroundColor: c.accent, borderRadius: 26, paddingVertical: 14, paddingHorizontal: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48 },
-  preview: { backgroundColor: c.surface, borderRadius: 22, padding: 16 },
+  placeCard: { backgroundColor: c.accent, borderRadius: 18, paddingVertical: 18, paddingHorizontal: 20, flexDirection: 'row', gap: 14, alignItems: 'center' },
+  shareBtn: { backgroundColor: c.accent, borderRadius: 16, paddingVertical: 14, paddingHorizontal: 20, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', minHeight: 48 },
+  preview: { overflow: 'visible' },
   distanceRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginVertical: 14 },
   dash: { flex: 1, borderTopWidth: 2, borderStyle: 'dashed', borderTopColor: c.accent },
   dashLabel: { position: 'absolute', alignSelf: 'center', top: -18 },

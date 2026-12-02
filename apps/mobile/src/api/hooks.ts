@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '.'
-import type { HangoutCreate, MePatch, ParticipantStatus, PurchaseVerify } from './types'
+import type { Availability, HangoutCreate, MePatch, ParticipantStatus, PurchaseVerify } from './types'
 
 export const keys = {
   me: ['me'] as const,
@@ -11,6 +11,15 @@ export const keys = {
   events: ['events'] as const,
   conversations: ['conversations'] as const,
   messages: (id: string) => ['conversations', id, 'messages'] as const,
+  myAvailability: (weekStart: string) => ['availability', 'me', weekStart] as const,
+  friendsAvailability: (ids: string[], weekStart: string) => ['availability', 'friends', [...ids].sort().join(','), weekStart] as const,
+}
+
+/** Monday 00:00 → next Monday 00:00 as ISO strings. */
+const weekBounds = (weekStart: Date) => {
+  const to = new Date(weekStart)
+  to.setDate(to.getDate() + 7)
+  return { from: weekStart.toISOString(), to: to.toISOString() }
 }
 
 export const useMe = () => useQuery({ queryKey: keys.me, queryFn: api.getMe })
@@ -22,6 +31,33 @@ export const useEvents = (pos: { lat: number; lng: number }) =>
   useQuery({ queryKey: [...keys.events, pos.lat, pos.lng], queryFn: () => api.listEvents({ ...pos, radius: 10_000, from: new Date().toISOString() }) })
 export const useConversations = () => useQuery({ queryKey: keys.conversations, queryFn: api.listConversations })
 export const useMessages = (id: string) => useQuery({ queryKey: keys.messages(id), queryFn: () => api.listMessages(id) })
+
+export const useMyAvailability = (weekStart: Date) =>
+  useQuery({ queryKey: keys.myAvailability(weekStart.toISOString()), queryFn: () => api.getMyAvailability(weekBounds(weekStart)) })
+
+export const useFriendsAvailability = (ids: string[], weekStart: Date) =>
+  useQuery({
+    queryKey: keys.friendsAvailability(ids, weekStart.toISOString()),
+    queryFn: () => api.getFriendsAvailability(ids, weekBounds(weekStart)),
+    enabled: ids.length > 0,
+  })
+
+/** Replaces my availability for the week, optimistically (the grid updates on tap). */
+export function useSaveMyAvailability(weekStart: Date) {
+  const qc = useQueryClient()
+  const key = keys.myAvailability(weekStart.toISOString())
+  return useMutation({
+    mutationFn: (slots: Availability[]) => api.putMyAvailability({ ...weekBounds(weekStart), slots }),
+    onMutate: async slots => {
+      await qc.cancelQueries({ queryKey: key })
+      const previous = qc.getQueryData<Availability[]>(key)
+      qc.setQueryData(key, slots)
+      return { previous }
+    },
+    onError: (_e, _slots, ctx) => qc.setQueryData(key, ctx?.previous),
+    onSettled: () => qc.invalidateQueries({ queryKey: key }),
+  })
+}
 
 export function useUpdateMe() {
   const qc = useQueryClient()

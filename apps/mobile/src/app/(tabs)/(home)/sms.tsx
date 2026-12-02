@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { Share, View } from 'react-native'
 import { api } from '@/api'
 import { useHangout, useMe } from '@/api/hooks'
-import { Body, ErrorState, Loading, PrimaryButton, Screen } from '@/components/ui'
+import { Body, Card, ErrorState, Loading, PrimaryButton, Screen } from '@/components/ui'
 import { createStyles, Txt } from '@/design-system'
 import { useDraft } from '@/features/create/DraftProvider'
 import { displayStart } from '@/features/hangouts/model'
@@ -32,7 +32,7 @@ export default function SmsInvite() {
 
   const done = () => {
     setOutbox(null)
-    router.navigate({ pathname: '/', params: { dir: 'sent' } })
+    router.navigate({ pathname: '/list', params: { dir: 'sent' } })
   }
 
   if (!outbox || !name) return <Screen><HomeHeader /><ErrorState onRetry={done} /></Screen>
@@ -55,26 +55,24 @@ export default function SmsInvite() {
   return (
     <Screen>
       <HomeHeader />
-      <Body contentStyle={{ paddingTop: 22, paddingHorizontal: 22, gap: 14 }}>
+      <Body contentStyle={{ gap: 14 }}>
         <Txt size={17} color="accent" accessibilityRole="header">{t(strings.sms.title, { name })}</Txt>
         <Txt size={12} color="textSecondary" lineHeight={17}>{strings.sms.help}</Txt>
-        <View style={s.phone}>
+        <Card padding={16}>
           <Txt size={10} color="textMuted" align="center" style={{ marginBottom: 10 }}>{t(strings.sms.meta, { time: formatTime(new Date()) })}</Txt>
           <View style={s.bubble}><Txt size={13} color="onBubble" lineHeight={18}>{message}</Txt></View>
           <Txt size={10} color="textMuted" style={{ marginTop: 6 }}>{t(strings.sms.footer, { name: me.data.display_name })}</Txt>
-        </View>
+        </Card>
         <View style={{ flexDirection: 'row', gap: 10 }}>
-          <View style={s.info}><Txt size={12} weight="700" color="accent">{strings.sms.autoTitle}</Txt><Txt size={11} color="textSecondary" style={{ marginTop: 2 }}>{strings.sms.autoBody}</Txt></View>
-          <View style={s.info}><Txt size={12} weight="700" color="accent">{strings.sms.linkTitle}</Txt><Txt size={11} color="textSecondary" style={{ marginTop: 2 }}>{strings.sms.linkBody}</Txt></View>
+          <Card style={{ flex: 1 }}><Txt size={12} weight="700" color="accent">{strings.sms.autoTitle}</Txt><Txt size={11} color="textSecondary" style={{ marginTop: 2 }}>{strings.sms.autoBody}</Txt></Card>
+          <Card style={{ flex: 1 }}><Txt size={12} weight="700" color="accent">{strings.sms.linkTitle}</Txt><Txt size={11} color="textSecondary" style={{ marginTop: 2 }}>{strings.sms.linkBody}</Txt></Card>
         </View>
-        <PrimaryButton label={last ? strings.sms.send : strings.sms.next} onPress={() => void send()} style={{ marginTop: 6 }} />
+        <PrimaryButton block label={last ? strings.sms.send : strings.sms.next} onPress={() => void send()} style={{ marginTop: 6 }} />
       </Body>
     </Screen>
   )
 }
 
 const useStyles = createStyles(c => ({
-  phone: { backgroundColor: c.surface, borderRadius: 22, padding: 16 },
   bubble: { backgroundColor: c.bubble, borderRadius: 18, borderBottomLeftRadius: 4, paddingVertical: 12, paddingHorizontal: 14, maxWidth: '88%' },
-  info: { flex: 1, backgroundColor: c.surface, borderRadius: 18, paddingVertical: 12, paddingHorizontal: 14 },
 }))

@@ -1,11 +1,12 @@
-import { EmptyState, Screen, Title, TopBar } from '@/components/ui'
+import { EmptyState, Screen } from '@/components/ui'
+import { HomeHeader } from '@/features/nav/HomeHeader'
 import { strings } from '@/i18n'
 
 /** Partner restaurant bookings — not in API v1 yet; empty state from the mockups. */
 export default function Reservations() {
   return (
     <Screen>
-      <TopBar><Title>{strings.reservations.title}</Title></TopBar>
+      <HomeHeader />
       <EmptyState>{strings.reservations.empty}</EmptyState>
     </Screen>
   )

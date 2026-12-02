@@ -16,6 +16,8 @@ const time = fmt({ hour: '2-digit', minute: '2-digit' })
 const longDay = fmt({ weekday: 'long', day: 'numeric', month: 'long' })
 const dateShort = fmt({ day: 'numeric', month: 'short', year: 'numeric' })
 const monthYear = fmt({ month: 'short', year: 'numeric' })
+const dayMonthOnly = fmt({ day: 'numeric', month: 'short' })
+const weekdayShort = fmt({ weekday: 'short' })
 
 /** "Dim 6 juil." */
 export const formatDay = (d: Date) => cap(dayMonth.format(d))
@@ -27,6 +29,10 @@ export const formatLongDay = (d: Date) => longDay.format(d)
 export const formatDate = (d: Date) => dateShort.format(d)
 /** "Juil. 2026" */
 export const formatMonth = (d: Date) => cap(monthYear.format(d))
+/** "6 juil." */
+export const formatDayMonth = (d: Date) => dayMonthOnly.format(d)
+/** "Lun" */
+export const formatWeekday = (d: Date) => cap(weekdayShort.format(d).replace('.', ''))
 /** "Dim 6 juil. · 18:00" */
 export const formatSlot = (d: Date) => `${formatDay(d)} · ${formatTime(d)}`
 

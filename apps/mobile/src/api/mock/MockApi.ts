@@ -1,8 +1,8 @@
 import { haversine, LILLE_GRAND_PLACE, roundTo100 } from '@/lib/geo'
-import { match, type Interval } from '@/lib/matching'
+import { match, merge, type Interval } from '@/lib/matching'
 import { ApiError, type IntentionalApi } from '../client'
 import { tokenStore } from '../tokenStore'
-import type { Friend, Hangout, MatchingResult, PublicUser } from '../types'
+import type { Availability, Friend, Hangout, MatchingResult, PublicUser } from '../types'
 import { seed, type Db } from './seed'
 
 const MAX_PARTICIPANTS = 16 // RM-02: creator + 15 invitees
@@ -224,6 +224,32 @@ export class MockApi implements IntentionalApi {
     if (c) Object.assign(c, { last_message: text, last_at: m.sent_at })
     return m
   })
+  // Agenda (PROPOSED)
+  private inRange(uid: string, range: { from: string; to: string }): Availability[] {
+    const from = new Date(range.from)
+    const to = new Date(range.to)
+    return (this.db.generalAvailability[uid] ?? [])
+      .map(([s, e]): Interval => [s < from ? from : s, e > to ? to : e])
+      .filter(([s, e]) => s < e)
+      .map(([s, e]) => ({ slot_start: s.toISOString(), slot_end: e.toISOString() }))
+  }
+  getMyAvailability: IntentionalApi['getMyAvailability'] = range => this.delay(() => this.inRange(this.db.me.id, range))
+  putMyAvailability: IntentionalApi['putMyAvailability'] = body => this.delay(() => {
+    const from = new Date(body.from)
+    const to = new Date(body.to)
+    if (from >= to) throw new ApiError(422, 'invalid_window', 'Fenêtre invalide')
+    const outside = (this.db.generalAvailability[this.db.me.id] ?? []).flatMap(([s, e]): Interval[] => {
+      if (e <= from || s >= to) return [[s, e]]
+      return [...(s < from ? [[s, from] as Interval] : []), ...(e > to ? [[to, e] as Interval] : [])]
+    })
+    const inside = body.slots.map((x): Interval => [new Date(x.slot_start), new Date(x.slot_end)])
+    if (inside.some(([s, e]) => s < from || e > to || s >= e)) throw new ApiError(422, 'invalid_slot', 'Créneau hors de la semaine')
+    this.db.generalAvailability[this.db.me.id] = merge([...outside, ...inside])
+  })
+  /** Friends only: free/busy intervals of people who are not my friends are never returned. */
+  getFriendsAvailability: IntentionalApi['getFriendsAvailability'] = (ids, range) => this.delay(() =>
+    Object.fromEntries(ids.filter(uid => uid in this.db.users).map(uid => [uid, this.inRange(uid, range)])))
+
   previewMatching: IntentionalApi['previewMatching'] = body => this.delay(() => {
     const from = new Date(body.search_from)
     const to = new Date(body.search_to)

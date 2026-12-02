@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, View, type PressableProps, type ScrollViewProps, type StyleProp, type ViewStyle } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { createStyles, layout, Txt, useTheme, type Palette, type TxtProps } from '@/design-system'
+import { createStyles, layout, radius, segmentShadow, Txt, useTheme, type Palette, type TxtProps } from '@/design-system'
 import { strings } from '@/i18n'
-import { ClockIcon, PinIcon } from './icons'
+import { ChevronLeftIcon, ClockIcon, PinIcon } from './icons'
 import { Photo } from './Photo'
 
 /** Pressable with a pressed state, a11y role and a ≥44pt hit area. */
@@ -15,21 +15,17 @@ export function Tap({ style, children, accessibilityRole = 'button', hitSlop = 8
   )
 }
 
-/** White header bar under the status bar; content aligned to its bottom edge like the mockups. */
+/** White header bar under the status bar, with the v2 hairline at the bottom. */
 export function TopBar({ children, style }: { children: ReactNode; style?: StyleProp<ViewStyle> }) {
   const insets = useSafeAreaInsets()
   const s = useBarStyles()
   return <View accessibilityRole="header" style={[s.bar, { paddingTop: insets.top, height: insets.top + layout.headerContent }, style]}>{children}</View>
 }
 const useBarStyles = createStyles(c => ({
-  bar: { backgroundColor: c.surface, flexDirection: 'row', alignItems: 'flex-end', paddingHorizontal: 28, paddingBottom: 16 },
+  bar: { backgroundColor: c.surface, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 20, borderBottomWidth: 1, borderBottomColor: c.cardBorder },
 }))
 
-export const Title = ({ children, flex }: { children: ReactNode; flex?: boolean }) => (
-  <Txt size={19} color="accent" style={flex ? { flex: 1 } : undefined} accessibilityRole="header">{children}</Txt>
-)
-
-/** Scrollable body with the mockup's background and clearance for the floating tab bar. */
+/** Scrollable body with the app background and clearance for the floating tab bar. */
 export function Body({ children, contentStyle, tabBar = true, refreshing, onRefresh, ...rest }: ScrollViewProps & { contentStyle?: StyleProp<ViewStyle>; tabBar?: boolean; refreshing?: boolean; onRefresh?: () => void }) {
   const { colors } = useTheme()
   const insets = useSafeAreaInsets()
@@ -38,7 +34,7 @@ export function Body({ children, contentStyle, tabBar = true, refreshing, onRefr
       {...rest}
       refreshControl={onRefresh ? <RefreshControl refreshing={!!refreshing} onRefresh={onRefresh} tintColor={colors.accent} colors={[colors.accent]} /> : undefined}
       style={{ flex: 1, backgroundColor: colors.bg }}
-      contentContainerStyle={[{ paddingBottom: (tabBar ? layout.tabBarClearance : 32) + insets.bottom }, contentStyle]}
+      contentContainerStyle={[{ paddingTop: 22, paddingHorizontal: layout.gutter, paddingBottom: (tabBar ? layout.tabBarClearance : 32) + insets.bottom }, contentStyle]}
       keyboardShouldPersistTaps="handled"
     >
       {children}
@@ -62,7 +58,7 @@ export function EmptyState({ children }: { children: ReactNode }) {
 export function Loading() {
   const { colors } = useTheme()
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', paddingVertical: 24 }}>
       <ActivityIndicator color={colors.accent} accessibilityLabel={strings.common.loading} />
     </View>
   )
@@ -77,111 +73,140 @@ export function ErrorState({ onRetry }: { onRetry: () => void }) {
   )
 }
 
-export function PrimaryButton({ label, onPress, disabled, loading, size = 16, style }: { label: string; onPress: () => void; disabled?: boolean; loading?: boolean; size?: number; style?: StyleProp<ViewStyle> }) {
+/**
+ * Main call to action. `block`: full width, label on the left and « › » on the right (v2 cards and
+ * Agenda). Default: centred pill, kept for forms.
+ */
+export function PrimaryButton({ label, onPress, disabled, loading, block, size, style }: {
+  label: string; onPress: () => void; disabled?: boolean; loading?: boolean; block?: boolean; size?: number; style?: StyleProp<ViewStyle>
+}) {
   const { colors } = useTheme()
+  const textSize = size ?? (block ? 15 : 16)
+  const shape: ViewStyle = block
+    ? { alignSelf: 'stretch', borderRadius: 16, paddingVertical: 14, paddingHorizontal: 18, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }
+    : { alignSelf: 'center', borderRadius: 28, paddingVertical: textSize > 16 ? 15 : 13, paddingHorizontal: 44, justifyContent: 'center', alignItems: 'center' }
   return (
     <Tap
       onPress={onPress}
       disabled={disabled || loading}
       accessibilityState={{ disabled: !!disabled, busy: !!loading }}
-      style={[{ alignSelf: 'center', backgroundColor: colors.accent, borderRadius: 28, paddingVertical: size > 16 ? 15 : 13, paddingHorizontal: 44, minHeight: layout.minTouch, justifyContent: 'center', opacity: disabled ? 0.5 : 1 }, style]}
+      accessibilityLabel={label}
+      style={[shape, { backgroundColor: colors.accent, minHeight: layout.minTouch, opacity: disabled ? 0.5 : 1 }, style]}
     >
-      {loading ? <ActivityIndicator color={colors.onAccent} /> : <Txt size={size} color="onAccent">{label}</Txt>}
+      {loading ? <ActivityIndicator color={colors.onAccent} /> : (
+        <>
+          <Txt size={textSize} weight={block ? '600' : '500'} color="onAccent">{label}</Txt>
+          {block ? <Txt size={textSize} weight="600" color="onAccent" accessible={false}>›</Txt> : null}
+        </>
+      )}
     </Tap>
   )
 }
 
-/** Small rounded pill (chips, filters). */
-export function Pill({ label, on, onPress, size = 15, offColor = 'textMuted', padH = 7 }: { label: string; on: boolean; onPress: () => void; size?: number; offColor?: keyof Palette; padH?: number }) {
+/** Selectable chip (categories, durations, filters, theme). */
+export function Pill({ label, on, onPress, size = 13, small }: { label: string; on: boolean; onPress: () => void; size?: number; small?: boolean }) {
   const { colors } = useTheme()
   return (
-    <Tap onPress={onPress} accessibilityState={{ selected: on }} style={{ borderRadius: 10, paddingHorizontal: padH, paddingVertical: 1, backgroundColor: on ? colors.accent : colors.surface }}>
-      <Txt size={size} color={on ? 'onAccent' : offColor}>{label}</Txt>
+    <Tap
+      onPress={onPress}
+      accessibilityState={{ selected: on }}
+      style={{
+        borderRadius: 12, paddingHorizontal: small ? 10 : 12, paddingVertical: small ? 4 : 6,
+        backgroundColor: on ? colors.accent : colors.surface, borderWidth: small ? 0 : 1, borderColor: on ? colors.accent : colors.cardBorder,
+      }}
+    >
+      <Txt size={small ? 11 : size} weight={small ? '700' : '600'} color={on ? 'onAccent' : 'textMuted'}>{label}</Txt>
     </Tap>
   )
 }
 
-export const BackButton = ({ onPress, label = '‹', inverted }: { onPress: () => void; label?: string; inverted?: boolean }) => {
+/** Bare chevron in headers. `inverted` keeps the cream pill used on the orange #Ensemble screen. */
+export const BackButton = ({ onPress, label, inverted }: { onPress: () => void; label?: string; inverted?: boolean }) => {
   const { colors } = useTheme()
+  if (inverted) {
+    return (
+      <Tap onPress={onPress} accessibilityLabel={strings.common.back} style={{ backgroundColor: colors.cream, borderRadius: 16, paddingVertical: 4, paddingHorizontal: 12 }}>
+        <Txt size={16} weight="700" color="accent">{label ?? '‹'}</Txt>
+      </Tap>
+    )
+  }
   return (
-    <Tap onPress={onPress} accessibilityLabel={strings.common.back} style={{ backgroundColor: inverted ? colors.cream : colors.accent, borderRadius: 16, paddingVertical: 4, paddingHorizontal: 12 }}>
-      <Txt size={16} weight="700" color={inverted ? 'accent' : 'onAccent'}>{label}</Txt>
+    <Tap onPress={onPress} accessibilityLabel={strings.common.back} hitSlop={10} style={{ flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 32 }}>
+      <ChevronLeftIcon color={colors.accent} />
+      {label ? <Txt size={13} weight="700" color="accent">{label}</Txt> : null}
     </Tap>
   )
 }
 
-/** Small friend avatar with the orange status dot and circle caption (list rows). */
-export function MiniAvatar({ uri, circle }: { uri: string | null; circle?: string }) {
-  const { colors } = useTheme()
-  return (
-    <View style={{ width: 20, height: 18 }}>
-      <Photo uri={uri ?? 'mock://jaad'} style={{ width: 20, height: 18, borderRadius: 3 }} />
-      <View style={{ position: 'absolute', right: -5, bottom: -4, width: 10, height: 10, borderRadius: 5, backgroundColor: colors.brand }} />
-      {circle ? <Txt size={5} weight="600" color="accent" style={{ position: 'absolute', left: 0, top: 17 }} maxFontSizeMultiplier={1}>{circle}</Txt> : null}
-    </View>
-  )
-}
+const initialsOf = (name: string) => name.split(/\s+/).map(w => w[0] ?? '').join('').slice(0, 2).toUpperCase()
 
-/** Friend avatar used in the invitee picker and profile circle list. */
-export function FriendAvatar({ uri }: { uri: string | null }) {
+/** Round photo. Without a photo, the person's initials on cream. `ring` draws the cream halo. */
+export function Avatar({ uri, name, size = 34, ring, border, style }: { uri: string | null | undefined; name?: string; size?: number; ring?: number; border?: keyof Palette; style?: StyleProp<ViewStyle> }) {
   const { colors } = useTheme()
-  return (
-    <View style={{ width: 34, height: 30, flexShrink: 0 }}>
-      <Photo uri={uri ?? 'mock://jaad'} style={{ width: 34, height: 30, borderRadius: 3 }} />
-      <View style={{ position: 'absolute', right: -6, bottom: -6, width: 18, height: 18, borderRadius: 9, backgroundColor: colors.brand }} />
-    </View>
-  )
-}
-
-export function MetaLine({ time, place = strings.common.lille }: { time: string; place?: string }) {
-  const { colors } = useTheme()
-  const item = { flexDirection: 'row', gap: 4, alignItems: 'center' } as const
-  return (
-    <View style={{ flexDirection: 'row', gap: 18, marginTop: 4 }}>
-      <View style={item}><ClockIcon size={10} color={colors.textMuted} /><Txt size={10} weight="600" color="textMuted">{time}</Txt></View>
-      <View style={item}><PinIcon size={10} color={colors.textMuted} /><Txt size={10} weight="600" color="textMuted">{place}</Txt></View>
-    </View>
-  )
-}
-
-/** Thumbnail + content row shared by hangout list, notifications and events. */
-export function FeedRow({ image, avatar, who, text, meta, footer, onPress, accessibilityLabel }: {
-  image: string | null; avatar: ReactNode; who: string; text: string; meta: ReactNode; footer: ReactNode; onPress?: () => void; accessibilityLabel?: string
-}) {
-  const s = useFeedStyles()
-  const body = (
-    <>
-      <Photo uri={image} style={s.thumb} />
-      <View style={s.content}>
-        <View style={s.who}>{avatar}<Txt size={13} weight="600" color="textMuted">{who}</Txt></View>
-        <Txt size={12.5} weight="600" style={{ marginTop: 8 }}>{text}</Txt>
-        {meta}
-        {footer}
+  const frame: ViewStyle = {
+    width: size, height: size, borderRadius: size / 2, overflow: 'hidden', flexShrink: 0,
+    ...(ring ? { borderWidth: ring, borderColor: colors.cream } : border ? { borderWidth: 2, borderColor: colors[border] } : null),
+  }
+  if (!uri && name) {
+    return (
+      <View style={[frame, { backgroundColor: colors.cream, alignItems: 'center', justifyContent: 'center' }, style]} accessible={false}>
+        <Txt size={Math.max(9, size * 0.34)} weight="700" color="accent" maxFontSizeMultiplier={1}>{initialsOf(name)}</Txt>
       </View>
-    </>
+    )
+  }
+  return (
+    <View style={[frame, style]}>
+      <Photo uri={uri ?? 'mock://jaad'} style={{ width: '100%', height: '100%' }} />
+    </View>
   )
-  if (!onPress) return <View style={s.row}>{body}</View>
-  return <Tap onPress={onPress} style={s.row} accessibilityLabel={accessibilityLabel}>{body}</Tap>
 }
-const useFeedStyles = createStyles(c => ({
-  row: { flexDirection: 'row', gap: 18, marginBottom: 16 },
-  thumb: { width: 72, height: 72, borderRadius: 10, flexShrink: 0 },
-  content: { flex: 1, minWidth: 0, borderBottomWidth: 1, borderBottomColor: c.divider, paddingBottom: 14 },
-  who: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+
+/** White card with the v2 hairline border. Pressable when `onPress` is given. */
+export function Card({ children, padding = 12, onPress, style, accessibilityLabel }: {
+  children: ReactNode; padding?: number | { v: number; h: number }; onPress?: () => void; style?: StyleProp<ViewStyle>; accessibilityLabel?: string
+}) {
+  const s = useCardStyles()
+  const pad = typeof padding === 'number' ? { padding } : { paddingVertical: padding.v, paddingHorizontal: padding.h }
+  if (onPress) return <Tap onPress={onPress} hitSlop={0} style={[s.card, pad, style]} accessibilityLabel={accessibilityLabel}>{children}</Tap>
+  return <View style={[s.card, pad, style]}>{children}</View>
+}
+const useCardStyles = createStyles(c => ({
+  card: { backgroundColor: c.surface, borderWidth: 1, borderColor: c.cardBorder, borderRadius: radius.card, overflow: 'hidden' },
 }))
 
-export const LinkText = ({ children, ...rest }: TxtProps) => <Txt size={10.5} color="accent" {...rest}>{children}</Txt>
+/** Uppercase section title (« À VENIR · 4 ») with an optional « Voir tout › » action or custom right side. */
+export function SectionLabel({ children, action, right, style }: { children: string; action?: { label: string; onPress: () => void }; right?: ReactNode; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10, paddingHorizontal: 2, gap: 8, minHeight: 20 }, style]}>
+      <Txt size={12} weight="700" color="textMuted" style={{ letterSpacing: 0.72, flexShrink: 1 }} accessibilityRole="header">{children.toUpperCase()}</Txt>
+      {action ? (
+        <Tap onPress={action.onPress} accessibilityRole="link">
+          <Txt size={12} weight="600" color="accent">{action.label} ›</Txt>
+        </Tap>
+      ) : right}
+    </View>
+  )
+}
 
-/** Two-way segmented control (Planifié / Improvisé). */
-export function Segmented<T extends string>({ options, value, onChange, style }: { options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; style?: StyleProp<ViewStyle> }) {
+/** Centred cream segmented control (Hangout / Évènements, Reçus / Envoyés, Planifié / Improvisé…). */
+export function CreamSegmented<T extends string>({ options, value, onChange, style, padH = 22 }: {
+  options: { value: T; label: string }[]; value: T; onChange: (v: T) => void; style?: StyleProp<ViewStyle>; padH?: number
+}) {
   const { colors } = useTheme()
   return (
-    <View accessibilityRole="tablist" style={[{ flexDirection: 'row', backgroundColor: colors.surface, borderRadius: 18, padding: 3 }, style]}>
+    <View accessibilityRole="tablist" style={[{ alignSelf: 'center', flexDirection: 'row', backgroundColor: colors.cream, borderRadius: 24, padding: 5, gap: 2 }, style]}>
       {options.map(o => {
         const on = o.value === value
         return (
-          <Tap key={o.value} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => !on && onChange(o.value)} style={{ flex: 1, borderRadius: 15, backgroundColor: on ? colors.accent : 'transparent', paddingVertical: 7, alignItems: 'center' }}>
-            <Txt size={12} weight="600" color={on ? 'onAccent' : 'accent'}>{o.label}</Txt>
+          <Tap
+            key={o.value}
+            accessibilityRole="tab"
+            accessibilityState={{ selected: on }}
+            onPress={() => !on && onChange(o.value)}
+            hitSlop={4}
+            style={[{ borderRadius: 20, paddingVertical: 9, paddingHorizontal: padH, backgroundColor: on ? colors.surface : 'transparent' }, on && segmentShadow]}
+          >
+            <Txt size={14} weight="700" color={on ? 'accent' : 'segInactive'} numberOfLines={1}>{o.label}</Txt>
           </Tap>
         )
       })}
@@ -189,11 +214,104 @@ export function Segmented<T extends string>({ options, value, onChange, style }:
   )
 }
 
-export function Badge({ count }: { count: number }) {
+export type PillTone = 'accepted' | 'pending' | 'declined'
+const PILL_COLORS: Record<PillTone, [bg: keyof Palette, fg: keyof Palette]> = {
+  accepted: ['accent', 'onAccent'],
+  pending: ['cream', 'accent'],
+  declined: ['subtle', 'textMuted'],
+}
+
+/** Status of a hangout or of a person (Accepté, En attente, Indisponible, Dispo, Occupé·e). */
+export function StatusPill({ tone, label }: { tone: PillTone; label: string }) {
   const { colors } = useTheme()
+  const [bg, fg] = PILL_COLORS[tone]
   return (
-    <View style={{ position: 'absolute', top: -6, right: -6, minWidth: 16, height: 16, borderRadius: 8, paddingHorizontal: 3, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center', shadowColor: '#000', shadowOpacity: 0.2, shadowRadius: 4, shadowOffset: { width: 0, height: 1 }, elevation: 2 }}>
-      <Txt size={10} weight="700" color="accent" maxFontSizeMultiplier={1.2}>{count}</Txt>
+    <View style={{ backgroundColor: colors[bg], borderRadius: 10, paddingVertical: 3, paddingHorizontal: 10 }}>
+      <Txt size={11} weight="700" color={fg} numberOfLines={1}>{label}</Txt>
     </View>
   )
 }
+
+/** Friend circle tag (Intime / Proche / Large). */
+export function CircleTag({ label }: { label: string }) {
+  const { colors } = useTheme()
+  return (
+    <View style={{ backgroundColor: colors.cream, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 2 }}>
+      <Txt size={10} weight="700" color="accent" numberOfLines={1}>{label}</Txt>
+    </View>
+  )
+}
+
+/**
+ * Secondary + primary answer buttons (« ✕ Décliner » / « ✓ Accepter »). `compact` is the smaller
+ * variant used in notification rows. Without `secondary`, the primary button takes the whole width.
+ */
+export function ActionPair({ secondary, primary, disabled, compact, style }: {
+  secondary?: { label: string; onPress: () => void }; primary: { label: string; onPress: () => void }; disabled?: boolean; compact?: boolean; style?: StyleProp<ViewStyle>
+}) {
+  const { colors } = useTheme()
+  const btn: ViewStyle = { flex: 1, borderRadius: compact ? 12 : 14, padding: compact ? 8 : 11, alignItems: 'center', justifyContent: 'center', minHeight: compact ? 36 : layout.minTouch }
+  const size = compact ? 12 : 14
+  return (
+    <View style={[{ flexDirection: 'row', gap: 8 }, style]}>
+      {secondary ? (
+        <Tap disabled={disabled} onPress={secondary.onPress} hitSlop={0} style={[btn, { backgroundColor: colors.subtle }]}>
+          <Txt size={size} weight="600" color="textMuted" numberOfLines={1}>{secondary.label}</Txt>
+        </Tap>
+      ) : null}
+      <Tap disabled={disabled} onPress={primary.onPress} hitSlop={0} style={[btn, { backgroundColor: colors.accent }]}>
+        <Txt size={size} weight="600" color="onAccent" numberOfLines={1}>{primary.label}</Txt>
+      </Tap>
+    </View>
+  )
+}
+
+/** Replaces `ActionPair` once answered: « Accepté ✓ · Voir le détail › », « Indisponible · Annuler ». */
+export function DoneBar({ label, action, style }: { label: string; action?: { label: string; onPress: () => void }; style?: StyleProp<ViewStyle> }) {
+  const { colors } = useTheme()
+  return (
+    <View style={[{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: colors.cream, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 14, minHeight: layout.minTouch }, style]}>
+      <Txt size={13} weight="700" color="accent" accessibilityLiveRegion="polite">{label}</Txt>
+      {action ? (
+        <Tap onPress={action.onPress} accessibilityRole="link">
+          <Txt size={12} weight="600" color="accent">{action.label}</Txt>
+        </Tap>
+      ) : null}
+    </View>
+  )
+}
+
+/** « 🕒 18:00   📍 Lille » under a feed row. */
+export function MetaLine({ time, place = strings.common.lille }: { time: string; place?: string }) {
+  const { colors } = useTheme()
+  const item = { flexDirection: 'row', gap: 4, alignItems: 'center', flexShrink: 1 } as const
+  return (
+    <View style={{ flexDirection: 'row', gap: 14 }}>
+      <View style={item}><ClockIcon size={12} color={colors.accent} /><Txt size={11} color="textMuted">{time}</Txt></View>
+      <View style={item}><PinIcon size={12} color={colors.accent} /><Txt size={11} color="textMuted" numberOfLines={1} style={{ flexShrink: 1 }}>{place}</Txt></View>
+    </View>
+  )
+}
+
+/** Thumbnail + content card shared by Mes hangouts and Notifications. */
+export function FeedRow({ image, avatar, who, tag, text, meta, footer }: {
+  image: string | null; avatar: ReactNode; who: string; tag?: string; text: string; meta: ReactNode; footer: ReactNode
+}) {
+  return (
+    <Card padding={12} style={{ flexDirection: 'row', gap: 12 }}>
+      <Photo uri={image} style={{ width: 72, height: 72, borderRadius: 12, flexShrink: 0 }} />
+      <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minWidth: 0 }}>
+          {avatar}
+          <Txt size={13} weight="700" numberOfLines={1} style={{ flexShrink: 1 }}>{who}</Txt>
+          {tag ? <CircleTag label={tag} /> : null}
+        </View>
+        <Txt size={12.5} color="textSecondary">{text}</Txt>
+        {meta}
+        {footer}
+      </View>
+    </Card>
+  )
+}
+
+export const LinkText = ({ children, ...rest }: TxtProps) => <Txt size={12} weight="600" color="accent" {...rest}>{children}</Txt>

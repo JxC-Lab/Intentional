@@ -104,6 +104,13 @@ export interface Availability {
   slot_end: ISODateTime
 }
 
+/** PROPOSED (agenda, handoff v2 §5.9): a week of free intervals, replaced as a whole. */
+export interface WeekAvailability {
+  from: ISODateTime
+  to: ISODateTime
+  slots: Availability[]
+}
+
 export interface MatchingSlot {
   start: ISODateTime
   end: ISODateTime

@@ -1,15 +1,15 @@
 # Intentional — application mobile
 
-Front-end de l'app Intentional (lot MVP du cahier des charges v1.1), réalisé à partir des maquettes Claude Design (`../project/Intentional App.dc.html`).
+Front-end de l'app Intentional (lot MVP du cahier des charges v1.1), réalisé à partir des maquettes Claude Design (`../../design/maquettes/Intentional App.dc.html`, design v2 décrit dans `../../design/HANDOFF-v2.md`).
 
 - **Stack (§4)** : React Native + Expo SDK 57, TypeScript `strict`, Expo Router, TanStack Query, `react-native-maps`, Montserrat via `@expo-google-fonts`.
 - **Design system** : `src/design-system/theme.ts`, avec les tokens Clair / Tamisé / Sombre. Chaque couple texte/fond est vérifié AA par un test.
-- **Données** : un client typé qui suit les routes `/api/v1` (§6). Par défaut, l'app tourne sur une API simulée en mémoire, puisque le backend FastAPI n'existe pas encore.
+- **Données** : un client typé qui suit les routes `/api/v1` du cahier des charges (§6). Par défaut, l'app tourne sur une API simulée en mémoire. Le backend FastAPI vit dans `../api` mais n'expose pas encore ce contrat : voir `../../packages/contract/ECARTS.md`.
 
 ## Démarrer
 
 ```bash
-cd mobile
+cd apps/mobile
 npm install
 cp .env.example .env.local   # facultatif
 npx expo start               # i = iOS, a = Android, w = web
@@ -41,17 +41,21 @@ npx expo export     # bundle iOS / Android / web
 ```
 src/app/            routes Expo Router (un fichier = un écran)
   index, login, verify          intro puis connexion OTP (L1)
-  (tabs)/(home)/                Accueil : liste, notifications, invitation, détail + matching,
-                                nouveau hangout, choix des invité·es, SMS (L3), improvisé (L4)
-  (tabs)/discover, reservations, chat, profile
+  (tabs)/(home)/                Accueil (index), Mes hangouts (list), notifications, invitation,
+                                détail + matching, nouveau hangout, choix des invité·es, SMS (L3),
+                                improvisé (L4)
+  (tabs)/profile/               Profil (index) et Mon agenda (agenda)
+  (tabs)/discover, reservations, chat
   chat/[id], ensemble/[id]      sans barre d'onglets, comme dans les maquettes
   i/[token]                     lien universel d'invitation (L3)
 src/api/            types (§5), interface (§6), client HTTP (JWT + rotation), mock
-src/lib/            matching (§7, portage TS), téléphone E.164, hash, géo
+src/lib/            matching (§7, portage TS), agenda (créneaux libre/occupé), téléphone E.164, hash, géo
 src/design-system/  thèmes, Text, createStyles
 src/i18n/           chaînes françaises + formats de dates
-src/features/       composants et hooks par domaine
-__tests__/          matching (tests §7.3 portés), contraste AA, règles de l'API mock, parcours UI
+src/components/     primitives v2 : Card, SectionLabel, CreamSegmented, StatusPill, CircleTag, Avatar,
+                    ActionPair, DoneBar, PrimaryButton (block), Sheet
+src/features/       composants et hooks par domaine (feed = cartes à image de l'Accueil et de Découvrir)
+__tests__/          matching (tests §7.3 portés), agenda, contraste AA, règles de l'API mock, parcours UI
 ```
 
 ## Correspondance avec le cahier des charges
@@ -68,6 +72,9 @@ __tests__/          matching (tests §7.3 portés), contraste AA, règles de l'A
 
 ## Écarts et points à trancher
 
+- **Design v2** : en-tête « intentional » commun, Accueil (À venir + invitations à image), Mes hangouts, Agenda. Le sélecteur crème utilise `segInactive #8A6459` (4,7:1 sur la crème) au lieu de `#C9A99F` (2,0:1) ; la valeur `#8C6A60` proposée par le handoff ne passait pas AA (4,38:1). Calendrier, heures et lieu de la création passent dans des feuilles modales.
+- **Agenda (PROPOSÉ)** : `GET /me/availability`, `PUT /me/availability`, `GET /friends/availability` (libre/occupé uniquement). Le client HTTP renvoie 501 en attendant le backend ; le mock suit des disponibilités hebdomadaires lisibles (`src/api/mock/seed.ts`).
+- **Annuler une réponse** : l'Accueil propose « Annuler » après « Indisponible » et envoie `maybe`, faute de route dédiée en v1.
 - **Contrastes** : l'orange des maquettes (`#E8421E`) ne passe pas AA sur fond clair (4,0:1). Le texte et les boutons utilisent `#CB3616`, et `#E8421E` reste réservé au décor. Les gris `#B5B5B5`/`#C8C8C8` sont devenus `#6B6B6B`, et les popovers gris clair sont passés en gris foncé.
 - **Hors API v1** : Chat et Réservations tournent sur le mock uniquement. Le client HTTP renvoie une erreur 501 pour ces routes.
 - **Champs PROPOSÉS** (utilisés par les maquettes, absents du schéma §5, marqués dans `src/api/types.ts`) : `friendships.circle`, `users.avatar_url`, `hangouts.category`, `hangouts.description`, `hangouts.image_url`, `events.is_paid`, `events.is_public`, et l'aperçu de matching pendant la saisie (`previewMatching`).

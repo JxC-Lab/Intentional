@@ -1,4 +1,5 @@
-import type { Interval } from '@/lib/matching'
+import { slotInterval, weekStart, type SlotIndex } from '@/lib/agenda'
+import { merge, type Interval } from '@/lib/matching'
 import type { Circle, Conversation, ChatMessage, EventItem, Hangout, Me, PublicUser } from '../types'
 
 /** Content of the mockups (people, places, copy), placed on real dates relative to `now`. */
@@ -32,7 +33,7 @@ const user = (id: string, display_name: string, avatar: string | null, circle?: 
 
 export function seed(now = new Date()): Db {
   const me: Me = {
-    id: 'u-jordan', display_name: 'Jordan', avatar_url: null, phone_e164: '+33612345678', city: 'Lille',
+    id: 'u-jordan', display_name: 'Jordan', avatar_url: 'mock://dan', phone_e164: '+33612345678', city: 'Lille',
     theme: 'light', is_private: true, ensemble_unlocked: false,
   }
   const sunday = nextWeekday(now, 0)
@@ -112,20 +113,38 @@ export function seed(now = new Date()): Db {
     },
   }
 
+  // Weekly free/busy pattern per person, Monday → Sunday. M = matin, D = midi (déjeuner), A = aprèm,
+  // S = soir (slot ranges in `lib/agenda.ts`). Repeated from last week to five weeks ahead; it feeds the
+  // Agenda screen and the matching preview of the creation form.
+  const weekly: Record<string, string[]> = {
+    [me.id]: ['S', 'S', '', 'D', 'S', 'MDA', 'MD'],
+    'u-chloe': ['S', '', 'S', 'D', 'S', 'DAS', 'M'],
+    'u-jaad': ['', 'S', 'S', 'D', 'S', 'MDAS', 'MD'],
+    'u-shalom': ['M', 'M', '', '', 'S', 'A', 'AS'],
+    'u-jules': ['D', 'D', 'D', 'D', '', 'S', ''],
+    'u-isaure': ['S', '', '', 'S', 'S', 'MD', ''],
+    'u-thiery': ['', 'A', 'S', '', 'S', '', 'MDA'],
+    'u-danielle': ['MA', '', 'MA', '', '', 'AS', 'S'],
+    'u-marie': ['', 'S', '', 'S', '', 'MDAS', 'S'],
+    'u-theo': ['S', 'S', 'S', '', '', 'D', 'DA'],
+    'u-lucie': ['', '', 'S', 'S', '', 'MD', 'M'],
+    'u-dan': ['D', '', '', 'S', 'S', 'S', ''],
+    'u-lilou': ['', 'S', '', '', 'S', 'DA', 'MDA'],
+  }
   const generalAvailability: Db['generalAvailability'] = {}
-  for (const id of [me.id, ...Object.keys(users)]) {
-    const seedN = id.length
-    generalAvailability[id] = Array.from({ length: 14 }, (_, i) => {
-      const d = at(now, i + 1, 0)
-      const weekend = d.getDay() === 0 || d.getDay() === 6
-      return weekend ? day(i + 1, 10 + (seedN % 3), 22) : day(i + 1, 18 + ((seedN + i) % 2), 22)
-    })
+  const firstMonday = weekStart(now, -1)
+  for (const [uid, pattern] of Object.entries(weekly)) {
+    const slots: Interval[] = []
+    for (let d = 0; d < 7 * 7; d++) {
+      for (const letter of pattern[d % 7] ?? '') slots.push(slotInterval(firstMonday, d, 'MDAS'.indexOf(letter) as SlotIndex))
+    }
+    generalAvailability[uid] = merge(slots)
   }
 
   const events: EventItem[] = [
-    ['e-safe', 'The Safe Place', 'vous invite à un hangout diner.', false, true, 'affo'],
-    ['e-girls', 'Girls Club', 'vous invite à un hangout Balade.', false, false, 'balade'],
-    ['e-forge', 'The Forge', 'vous invite à un hangout diner.', true, true, 'cafe'],
+    ['e-safe', 'The Safe Place', 'Un dîner partagé pour rencontrer du monde sans pression.', false, true, 'affo'],
+    ['e-girls', 'Girls Club', 'Balade du dimanche entre filles, départ de la Citadelle.', false, false, 'balade'],
+    ['e-forge', 'The Forge', 'Café-atelier : on parle projets autour d’un brunch.', true, true, 'cafe'],
   ].map(([id, org, desc, paid, pub_, img]) => ({
     id: id as string, organizer: { id: `org-${id as string}`, display_name: org as string, avatar_url: 'mock://jaad' }, title: org as string,
     description: desc as string, city: 'Lille', place_name: 'Lille', starts_at: iso(at(now, 0, 18)), ends_at: null, capacity: 30,
