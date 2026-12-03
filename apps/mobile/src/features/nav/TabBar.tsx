@@ -2,7 +2,7 @@ import type { BottomTabBarProps } from 'expo-router/tabs'
 import type { ComponentType } from 'react'
 import { View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { ChatIcon, CompassIcon, HomeIcon, ProfileIcon, TicketIcon } from '@/components/icons'
+import { BookIcon, ChatIcon, CompassIcon, HomeIcon, ProfileIcon } from '@/components/icons'
 import { Tap } from '@/components/ui'
 import { layout, Txt, useTheme } from '@/design-system'
 import { strings } from '@/i18n'
@@ -10,7 +10,7 @@ import { strings } from '@/i18n'
 const TABS: Record<string, { label: string; Icon: ComponentType<{ color: string }>; flex: number }> = {
   '(home)': { label: strings.tabs.home, Icon: HomeIcon, flex: 1 },
   discover: { label: strings.tabs.discover, Icon: CompassIcon, flex: 1 },
-  reservations: { label: strings.tabs.reservations, Icon: TicketIcon, flex: 1.2 },
+  reservations: { label: strings.tabs.reservations, Icon: BookIcon, flex: 1.2 },
   chat: { label: strings.tabs.chat, Icon: ChatIcon, flex: 1 },
   profile: { label: strings.tabs.profile, Icon: ProfileIcon, flex: 1 },
 }
