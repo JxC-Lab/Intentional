@@ -9,7 +9,7 @@ apps/
   mobile/      Front : React Native + Expo (iOS, Android, web)        → apps/mobile/README.md
   api/         Backend : FastAPI + PostgreSQL + Alembic                → apps/api/README.md
 packages/
-  contract/    Contrat d'API entre les deux : spec OpenAPI + écarts    → packages/contract/README.md
+  contract/    Contrat d'API de référence (openapi.yaml) + plan d'alignement du backend → packages/contract/README.md
 design/
   maquettes/   Prototype Claude Design (Intentional App.dc.html), images, captures Figma, pitch
   HANDOFF-v2.md  Spécification du design v2 (nouveau design system + Agenda)
@@ -25,7 +25,7 @@ design/
 | le backend | `cd apps/api && pip install -r requirements-dev.txt && docker compose up -d db && alembic upgrade head && uvicorn app.main:app --reload` |
 | les deux ensemble | backend comme ci-dessus, puis dans `apps/mobile/.env.local` : `EXPO_PUBLIC_API_MODE=http` et `EXPO_PUBLIC_API_URL=http://<ip-de-ta-machine>:8000` |
 
-> Le front et le backend ne parlent pas encore la même API : le mode `http` ne fonctionnera qu'une fois les écarts de `packages/contract/ECARTS.md` résolus.
+> Le contrat de référence est `packages/contract/openapi.yaml` (celui du front) ; le backend s'aligne dessus lot par lot (`packages/contract/ECARTS.md`). Le mode `http` fonctionnera de bout en bout une fois les lots A à E livrés.
 
 ## Qui fait quoi
 
@@ -33,7 +33,7 @@ design/
 |---|---|---|
 | `apps/mobile`, `design` | front | `.github/workflows/mobile.yml` (lint, typecheck, Jest) |
 | `apps/api` | backend | `.github/workflows/api.yml` (pytest) |
-| `packages/contract` | front **et** backend | `.github/workflows/contract.yml` (spec OpenAPI à jour) |
+| `packages/contract` | front **et** backend | `.github/workflows/contract.yml` (contrat valide, spec du backend à jour, front dans le contrat, avancement du backend) |
 
 Les relecteurs sont attribués automatiquement par `.github/CODEOWNERS`. Les règles de travail (branches, PR, contrat) sont dans [CONTRIBUTING.md](./CONTRIBUTING.md).
 

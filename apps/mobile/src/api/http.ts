@@ -5,7 +5,7 @@ import type { ApiErrorBody, LocationUpdate, Tokens } from './types'
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
 
 /**
- * Client for the FastAPI backend (`/api/v1`, §6).
+ * Client for the FastAPI backend (`/api/v1`). Reference: `packages/contract/openapi.yaml`.
  * Access tokens last 15 min: on a 401 the refresh token is rotated once (single flight) and the
  * request replayed; if the refresh fails the session is cleared and `onSignedOut` fires.
  */
@@ -125,15 +125,19 @@ export class HttpApi implements IntentionalApi {
     this.request('GET', `/events?lat=${lat}&lng=${lng}&radius=${radius}${from ? `&from=${encodeURIComponent(from)}` : ''}`)
   joinEvent: IntentionalApi['joinEvent'] = id => this.request('POST', `/events/${id}/join`)
 
-  // Not in API v1: fail loudly so nobody ships the mock behaviour against the real backend by accident.
+  // Chat is not in the contract: fail loudly so nobody ships the mock behaviour against the real backend by accident.
   private notInV1 = (): never => {
     throw new ApiError(501, 'not_in_api_v1', 'Endpoint absent du cahier des charges v1.1')
   }
   listConversations: IntentionalApi['listConversations'] = async () => this.notInV1()
   listMessages: IntentionalApi['listMessages'] = async () => this.notInV1()
   sendMessage: IntentionalApi['sendMessage'] = async () => this.notInV1()
-  previewMatching: IntentionalApi['previewMatching'] = async () => this.notInV1()
-  getMyAvailability: IntentionalApi['getMyAvailability'] = async () => this.notInV1()
-  putMyAvailability: IntentionalApi['putMyAvailability'] = async () => this.notInV1()
-  getFriendsAvailability: IntentionalApi['getFriendsAvailability'] = async () => this.notInV1()
+
+  // Routes PROPOSÉES par le design, fixées dans packages/contract/openapi.yaml (x-status: proposed).
+  previewMatching: IntentionalApi['previewMatching'] = body => this.request('POST', '/matching/preview', body)
+  getMyAvailability: IntentionalApi['getMyAvailability'] = ({ from, to }) =>
+    this.request('GET', `/me/availability?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
+  putMyAvailability: IntentionalApi['putMyAvailability'] = body => this.request('PUT', '/me/availability', body)
+  getFriendsAvailability: IntentionalApi['getFriendsAvailability'] = (ids, { from, to }) =>
+    this.request('GET', `/friends/availability?ids=${ids.map(encodeURIComponent).join(',')}&from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`)
 }

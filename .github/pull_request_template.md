@@ -12,8 +12,9 @@
 ## Contrat d'API
 
 - [ ] Aucune route ni aucun schéma ne change
-- [ ] Le backend change : `openapi.backend.json` est régénéré (`python apps/api/scripts/export_openapi.py`)
-- [ ] Le front attend une nouvelle route : elle est marquée `PROPOSED` dans `client.ts`, implémentée dans le mock et ajoutée à `packages/contract/ECARTS.md`
+- [ ] Le contrat change : `packages/contract/openapi.yaml` est modifié dans cette PR
+- [ ] Le backend change : il suit `openapi.yaml`, et `openapi.backend.json` est régénéré (`python apps/api/scripts/export_openapi.py`)
+- [ ] Un lot de `packages/contract/ECARTS.md` est livré : sa case est cochée
 
 ## Vérifications
 

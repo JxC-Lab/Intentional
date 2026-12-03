@@ -1,12 +1,60 @@
-# Écarts entre le front et le backend
+# Alignement du backend sur le contrat
 
-> **Statut : à trancher.** Le front (`apps/mobile`) suit le cahier des charges v1.1 (§5 et §6, préfixe `/api/v1`). Le backend (`apps/api`) expose une autre API, décrite dans [`openapi.backend.json`](./openapi.backend.json). Tant que l'équipe n'a pas choisi la référence, le front tourne sur son API simulée (`EXPO_PUBLIC_API_MODE=mock`) et aucun des deux côtés n'est modifié pour suivre l'autre.
+> **Décision du 3 décembre 2026 : le backend s'aligne sur le front.** Le contrat de référence est
+> [`openapi.yaml`](./openapi.yaml) : routes du cahier des charges v1.1 (§6, préfixe `/api/v1`) et routes
+> proposées par le design v2 (`x-status: proposed`). Le front l'appelle déjà tel quel ; il reste sur
+> son API simulée (`EXPO_PUBLIC_API_MODE=mock`) jusqu'à ce que le backend expose les lots L1 et L2.
 >
-> Pour trancher : soit le backend adopte les routes du cahier, soit on réécrit `apps/mobile/src/api/http.ts` sur les routes du backend. Les deux options sont détaillées en bas de page.
+> Avancement route par route : `python packages/contract/scripts/compare.py` (aussi affiché dans le
+> résumé de la CI `contract`).
 
-Relevé du 3 décembre 2026, sur `apps/mobile/src/api/http.ts` et `apps/api/app` (version 0.2.0).
+## Plan pour `apps/api`
 
-## Conventions générales
+Chaque lot est une PR indépendante, testée, avec sa migration Alembic et `openapi.backend.json`
+régénéré. L'ordre suit les dépendances : rien ne fonctionne côté front tant que A et B ne sont pas livrés.
+
+### Lot A — socle du contrat
+- [ ] Monter toutes les routes sous `/api/v1` (un `APIRouter(prefix="/api/v1")`). `/health` reste à la racine.
+- [ ] Enveloppe d'erreur `{"error": {"code", "message"}}` : gestionnaires pour `HTTPException` et pour les erreurs de validation (422), codes stables en `snake_case` (`hangout_not_found`, `too_many_invitees`…).
+- [ ] Table `users` selon le cahier §5 : `display_name`, `phone_e164`, `phone_hash`, `city`, `theme`, `is_private`, `ensemble_unlocked`, `deleted_at`, plus `avatar_url` (proposé). Migration depuis `name` / `phone`.
+
+### Lot B — connexion par SMS (L1)
+- [ ] `POST /auth/otp/request` et `POST /auth/otp/verify` (Twilio Verify en production ; en local et en test, un code fixe journalisé). Le premier `verify` crée le compte.
+- [ ] Jetons : access JWT 15 min + refresh opaque 30 j **stocké hashé**, rotation à chaque `POST /auth/refresh`, révocation par `POST /auth/logout`.
+- [ ] Rate limiting de l'OTP (numéro, IP, préfixe pays).
+- [ ] Retirer `/register` et `/login` (mot de passe) une fois l'OTP en place : le front ne les utilise pas.
+
+### Lot C — profil et RGPD (L1)
+- [ ] `GET` / `PATCH` / `DELETE /users/me` (suppression logique, purge sous 30 jours), `GET /users/me/export`.
+
+### Lot D — ami·es et contacts (L1)
+- [ ] Table `friendships` avec la colonne `circle` (`intime`, `proche`, `large`, proposée) et `note`.
+- [ ] `GET /friends`, `POST /friends/requests`, `PATCH /friends/requests/{id}`.
+- [ ] `POST /contacts/match` : comparaison de hashes SHA-256 salés, hashes reçus jamais conservés, rate limité.
+
+### Lot E — hangouts selon le contrat (L2)
+- [ ] Schéma `Hangout` du contrat : `kind`, `category`, `duration_min`, `search_from` / `search_to`, `confirmed_start` / `confirmed_end`, `place_geo`, `video_url`, `description`, `image_url`, statut `done`. Participant·es : statuts `invited` / `accepted` / `declined` / `maybe`, `invite_label`.
+- [ ] `POST /hangouts` avec `invitee_ids` (plus de numéros en clair), plafond RM-02 ; `GET /hangouts?status=upcoming` ; `GET` / `PATCH` / `DELETE /hangouts/{id}` (404 hors participant·es).
+- [ ] `PUT /hangouts/{id}/availabilities` (remplace), `GET /hangouts/{id}/matching` (5 créneaux max RM-01, repli RM-03 avec `complete: false`), `POST /hangouts/{id}/confirm`, `POST /hangouts/{id}/respond` avec `{"status"}`.
+- [ ] Le calcul `direction` / `my_status` du backend actuel peut disparaître de la réponse : le front le déduit de `creator` et `participants`.
+
+### Lot F — Agenda (routes proposées)
+- [ ] Disponibilités générales (`availabilities.hangout_id IS NULL`, déjà prévu au §5) : `GET` / `PUT /me/availability`.
+- [ ] `GET /friends/availability` : intervalles libres seulement, ami·es accepté·es seulement.
+- [ ] `POST /matching/preview` : matching sur les disponibilités générales des invité·es.
+
+### Lots suivants
+- [ ] **L3** invitations : `POST /hangouts/{id}/invites`, page `/i/{token}`, `POST /i/{token}/respond`, `POST /invites/claim`.
+- [ ] **L4** improvisé : `POST` / `DELETE /location/shares`, WebSocket `/api/v1/ws/location` (Redis, TTL, aucun historique).
+- [ ] **L5** `POST /devices` · **L6** `POST /purchases/verify` · **L7** `GET /events`, `POST /events/{id}/join`.
+
+Le chat n'est pas dans le contrat : il reste simulé côté front tant qu'il n'est pas spécifié.
+
+## Écarts relevés au moment de la décision
+
+Relevé du 3 décembre 2026 sur `apps/api` version 0.2.0 : ce qui doit changer côté backend.
+
+### Conventions générales
 
 | Sujet | Front (cahier des charges) | Backend actuel |
 |---|---|---|
@@ -17,7 +65,7 @@ Relevé du 3 décembre 2026, sur `apps/mobile/src/api/http.ts` et `apps/api/app`
 | Identifiant de l'utilisateur | `id`, `display_name`, `avatar_url`, `phone_e164` | `id`, `name`, `phone` |
 | Invité·es | par identifiant (`invitee_ids`), après `POST /contacts/match` sur des numéros hachés | par numéro en clair (`invitee_phones`) |
 
-## Routes
+### Routes
 
 | Besoin (écran) | Front attend | Backend expose | Écart |
 |---|---|---|---|
@@ -43,7 +91,7 @@ Relevé du 3 décembre 2026, sur `apps/mobile/src/api/http.ts` et `apps/api/app`
 | Évènements (L7) | `GET /events`, `POST /events/{id}/join` | — | absent |
 | Santé | — | `GET /health` | utile au déploiement, pas utilisé par le front |
 
-### Champs d'un hangout
+#### Champs d'un hangout
 
 | Front (`apps/mobile/src/api/types.ts`) | Backend (`HangoutOut`) |
 |---|---|
@@ -57,22 +105,3 @@ Relevé du 3 décembre 2026, sur `apps/mobile/src/api/http.ts` et `apps/api/app`
 | `participants[].status` : `invited`, `accepted`, `declined`, `maybe` | `participants[].status` : `pending`, `accepted`, `declined` |
 | — | `message`, `direction`, `my_status`, `invitees_status`, `not_registered` |
 
-## Routes proposées par le design v2, absentes des deux côtés
-
-Utilisées par l'écran **Agenda** (`design/HANDOFF-v2.md` §5.9). Le mock les implémente ; le client HTTP renvoie 501.
-
-| Route | Corps / réponse | Règle |
-|---|---|---|
-| `GET /me/availability?from&to` | `Availability[]` (`slot_start`, `slot_end`) | mes intervalles libres sur la période |
-| `PUT /me/availability` | `{ from, to, slots: Availability[] }` | remplace la semaine entière |
-| `GET /friends/availability?ids=a,b&from&to` | `Record<UUID, Availability[]>` | **libre / occupé uniquement**, jamais le détail ; uniquement pour des ami·es |
-
-Le design v2 propose aussi d'annuler une réponse (« Indisponible · Annuler »). Le front envoie `maybe` en attendant une route dédiée.
-
-## Pour trancher
-
-**Option A — le backend suit le cahier des charges.** Le front est déjà écrit pour ce contrat et ses tests le couvrent. Côté backend, il faut ajouter le préfixe `/api/v1`, l'auth OTP + refresh, l'enveloppe d'erreur, `GET /friends`, `/contacts/match`, renommer quelques routes et champs, puis livrer les lots L3 à L7. C'est le plus gros chantier côté `apps/api`.
-
-**Option B — le front suit le backend actuel.** On réécrit `apps/mobile/src/api/http.ts` et une partie de `types.ts`, on remplace l'écran OTP par un mot de passe, et on garde le mock pour tout ce que le backend n'a pas encore (ami·es, évènements, chat, agenda…). C'est plus rapide, mais ça s'écarte du cahier des charges (auth SMS, numéros hachés côté client).
-
-Dans les deux cas, une fois la décision prise : le contrat retenu devient `packages/contract/openapi.yaml`, les types TypeScript du front en sont générés, et la CI vérifie que le backend le respecte (voir `README.md`).

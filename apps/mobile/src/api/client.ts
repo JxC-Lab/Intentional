@@ -15,7 +15,8 @@ export class ApiError extends Error {
 export type Unsubscribe = () => void
 
 /**
- * One method per route of cahier des charges §6 (prefix `/api/v1`).
+ * One method per route of the API contract (`packages/contract/openapi.yaml`, prefix `/api/v1`):
+ * cahier des charges §6 plus the routes proposed by the design.
  * Implemented by `HttpApi` (FastAPI backend) and `MockApi` (in-memory, default until the backend ships).
  */
 export interface IntentionalApi {
@@ -60,16 +61,17 @@ export interface IntentionalApi {
   listEvents(params: { lat: number; lng: number; radius: number; from?: string }): Promise<EventItem[]>
   joinEvent(id: UUID): Promise<EventItem>
 
-  // Outside API v1 (mock-only)
+  // Outside the contract (mock-only)
   listConversations(): Promise<Conversation[]>
   listMessages(conversationId: UUID): Promise<ChatMessage[]>
   sendMessage(conversationId: UUID, text: string): Promise<ChatMessage>
+  // Proposed by the design, in the contract with x-status: proposed
   /** PROPOSED (agenda): `GET /me/availability?from&to`. */
   getMyAvailability(range: { from: string; to: string }): Promise<Availability[]>
   /** PROPOSED (agenda): `PUT /me/availability`, replaces the week. */
   putMyAvailability(body: WeekAvailability): Promise<void>
   /** PROPOSED (agenda): `GET /friends/availability?ids&from&to` — free/busy only, never details. */
   getFriendsAvailability(ids: UUID[], range: { from: string; to: string }): Promise<Record<UUID, Availability[]>>
-  /** PROPOSED (not in §6): preview common slots while filling the creation form. */
+  /** PROPOSED: `POST /matching/preview`, common slots while filling the creation form. */
   previewMatching(body: { invitee_ids: UUID[]; search_from: string; search_to: string; duration_min: number }): Promise<MatchingResult>
 }

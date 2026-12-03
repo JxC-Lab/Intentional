@@ -16,11 +16,11 @@
 
 ## Changer l'API
 
-Le contrat vit dans `packages/contract` ; voir son [README](./packages/contract/README.md).
+Le contrat de référence est `packages/contract/openapi.yaml` ; voir son [README](./packages/contract/README.md). C'est le backend qui s'aligne sur lui.
 
-1. **Côté backend** : modifier la route, ajouter les tests, puis `python apps/api/scripts/export_openapi.py` et commiter `openapi.backend.json`. Si `models.py` change, générer et relire la migration Alembic.
-2. **Côté front** : une route qui n'existe pas encore est marquée `PROPOSED` dans `apps/mobile/src/api/client.ts`, implémentée dans le mock, et le client HTTP renvoie 501 en attendant.
-3. Dans les deux cas, mettre à jour `packages/contract/ECARTS.md`.
+1. **Nouvelle route ou nouveau champ** : l'écrire d'abord dans `openapi.yaml` (avec `x-status: proposed` tant que le backend ne l'a pas), relu par les deux côtés.
+2. **Côté backend** : implémenter selon le contrat, ajouter les tests, puis `python apps/api/scripts/export_openapi.py` et commiter `openapi.backend.json`. Si `models.py` change, générer et relire la migration Alembic. Cocher le lot livré dans `ECARTS.md`.
+3. **Côté front** : appeler la route dans `apps/mobile/src/api/http.ts` et l'implémenter dans le mock, qui sert l'app tant que le backend ne l'a pas.
 
 ## Design
 
@@ -37,4 +37,5 @@ cd apps/mobile && npm run lint && npm run typecheck && npm test
 cd apps/api && pytest
 # contrat
 python apps/api/scripts/export_openapi.py --check
+python packages/contract/scripts/compare.py
 ```

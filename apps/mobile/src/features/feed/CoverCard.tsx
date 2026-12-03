@@ -75,7 +75,7 @@ export function InvitationCard({ h, meId, friends }: { h: Hangout; meId: string;
 
   let footer: ReactNode
   if (mine === 'accepted') footer = <DoneBar label={strings.home.accepted} action={{ label: strings.home.seeDetail, onPress: () => router.push(`/hangout/${h.id}`) }} />
-  // « Annuler » sends `maybe`: API v1 has no route to withdraw an answer (see packages/contract/ECARTS.md).
+  // « Annuler » sends `maybe`, which the contract defines as withdrawing an answer (POST /hangouts/{id}/respond).
   else if (mine === 'declined') footer = <DoneBar label={strings.home.declined} action={{ label: strings.home.undo, onPress: () => answer('maybe') }} />
   else footer = (
     <ActionPair
