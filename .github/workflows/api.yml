@@ -1,12 +1,12 @@
-# CI backend : tests pytest (SQLite en mémoire) sur chaque PR qui touche apps/api.
+# CI backend : tests pytest (SQLite en mémoire) et migrations Alembic sur un vrai PostgreSQL.
 name: api
 
 on:
   pull_request:
-    paths: ['apps/api/**', '.github/workflows/api.yml']
+    paths: ['apps/api/**', 'packages/contract/openapi.yaml', '.github/workflows/api.yml']
   push:
     branches: [main]
-    paths: ['apps/api/**', '.github/workflows/api.yml']
+    paths: ['apps/api/**', 'packages/contract/openapi.yaml', '.github/workflows/api.yml']
 
 defaults:
   run:
@@ -24,3 +24,31 @@ jobs:
           cache-dependency-path: apps/api/requirements-dev.txt
       - run: pip install -r requirements-dev.txt
       - run: pytest -q
+
+  migrations:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: secret
+          POSTGRES_DB: intentional
+        ports: ['5432:5432']
+        options: --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:secret@localhost:5432/intentional
+      SECRET_KEY: ci-uniquement-cle-de-test-0123456789abcdefghij
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: apps/api/requirements.txt
+      - run: pip install -r requirements.txt
+      - name: Migrations depuis une base vide
+        run: alembic upgrade head
+      - name: Migrations conformes aux modèles
+        run: alembic check
+      - name: Données de démo
+        run: python scripts/seed_dev.py +33612345678
