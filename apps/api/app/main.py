@@ -1,83 +1,50 @@
-import os
-
-from fastapi import FastAPI, Depends, HTTPException
+"""API Intentional — contrat : packages/contract/openapi.yaml (préfixe /api/v1)."""
+from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
-from sqlalchemy.orm import Session
 
-from app.database import get_db
-from app import models, schemas, auth
-from app.routes import hangouts
+from app import config, errors
+from app.routers import agenda, auth, friends, hangouts, invites, location, misc, users
 
-# Le schéma de la base est géré par Alembic (`alembic upgrade head`),
-# lancé automatiquement au démarrage du conteneur (voir Dockerfile).
+# Le schéma de la base est géré par Alembic (`alembic upgrade head`), lancé au démarrage du
+# conteneur (voir Dockerfile).
 
-app = FastAPI(title="Intentional API", version="0.2.0")
-
-# CORS : origines autorisées pour le front, séparées par des virgules.
-# Ex. CORS_ORIGINS="https://intentional.lovable.app,http://localhost:5173"
-# "*" par défaut : sans risque ici car l'auth passe par un header Bearer, pas par cookie.
-_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "*").split(",") if o.strip()]
+app = FastAPI(title="Intentional API", version="1.0.0", docs_url="/docs", openapi_url="/openapi.json")
+errors.install(app)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=_origins,
+    allow_origins=config.CORS_ORIGINS,
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-
-def custom_openapi():
-    if app.openapi_schema:
-        return app.openapi_schema
-    openapi_schema = get_openapi(title=app.title, version=app.version, routes=app.routes)
-    openapi_schema["components"]["securitySchemes"] = {
-        "bearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}
-    }
-    openapi_schema["security"] = [{"bearerAuth": []}]
-    app.openapi_schema = openapi_schema
-    return app.openapi_schema
+v1 = APIRouter(prefix="/api/v1")
+for module in (auth, users, friends, hangouts, agenda, invites, location, misc):
+    v1.include_router(module.router)
+app.include_router(v1)
+app.include_router(invites.public)  # page web publique /i/{token}
 
 
-app.openapi = custom_openapi
-
-
-# Routes auth
-@app.get("/health")
+@app.get("/health", tags=["Infra"])
 def health_check():
     return {"status": "ok"}
 
 
-@app.post("/register", response_model=schemas.UserOut)
-def register(user: schemas.UserCreate, db: Session = Depends(get_db)):
-    existing = db.query(models.User).filter(models.User.phone == user.phone).first()
-    if existing:
-        raise HTTPException(status_code=400, detail="Phone already registered")
-    new_user = models.User(
-        name=user.name,
-        phone=user.phone,
-        hashed_password=auth.hash_password(user.password)
-    )
-    db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
-    return new_user
+def custom_openapi():
+    if app.openapi_schema:
+        return app.openapi_schema
+    schema = get_openapi(title=app.title, version=app.version, routes=app.routes)
+    schema.setdefault("components", {})["securitySchemes"] = {"bearerAuth": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"}}
+    schema["security"] = [{"bearerAuth": []}]
+    # FastAPI ne décrit pas les WebSockets : on documente la route à la main (voir location.py).
+    schema["paths"]["/api/v1/ws/location"] = {"get": {
+        "tags": ["L4 — improvisé"], "summary": "WebSocket des positions autorisées", "security": [],
+        "parameters": [{"name": "token", "in": "query", "required": True, "schema": {"type": "string"}}],
+        "responses": {"101": {"description": "Protocole basculé en WebSocket"}},
+    }}
+    app.openapi_schema = schema
+    return schema
 
 
-@app.post("/login", response_model=schemas.Token)
-def login(user: schemas.UserLogin, db: Session = Depends(get_db)):
-    db_user = db.query(models.User).filter(models.User.phone == user.phone).first()
-    if not db_user or not auth.verify_password(user.password, db_user.hashed_password):
-        raise HTTPException(status_code=401, detail="Invalid credentials")
-    token = auth.create_access_token({"sub": str(db_user.id)})
-    return {"access_token": token}
-
-
-@app.get("/me", response_model=schemas.UserOut)
-def me(current_user: models.User = Depends(auth.get_current_user)):
-    """Profil de l'utilisateur connecté."""
-    return current_user
-
-
-# Routes hangouts
-app.include_router(hangouts.router)
+app.openapi = custom_openapi

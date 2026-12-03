@@ -1,7 +1,8 @@
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker, declarative_base
-from dotenv import load_dotenv
 import os
+
+from dotenv import load_dotenv
+from sqlalchemy import create_engine
+from sqlalchemy.orm import declarative_base, sessionmaker
 
 load_dotenv()
 
@@ -17,8 +18,7 @@ if not DATABASE_URL:
         "Définis DATABASE_URL (ou DATABASE_PUBLIC_URL / POSTGRES_URL)."
     )
 
-# Certains hébergeurs fournissent encore le schéma "postgres://",
-# que SQLAlchemy 2 refuse.
+# Certains hébergeurs fournissent encore le schéma "postgres://", que SQLAlchemy 2 refuse.
 if DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
 
