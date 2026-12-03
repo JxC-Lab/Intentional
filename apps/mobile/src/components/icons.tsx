@@ -106,8 +106,9 @@ export const HomeIcon = ({ color }: P) => (
 export const CompassIcon = ({ color }: P) => (
   <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2}><Circle cx={12} cy={12} r={10} /><Path d="M16.2 7.8l-2.1 6.3-6.3 2.1 2.1-6.3z" /></Svg>
 )
-export const TicketIcon = ({ color }: P) => (
-  <Svg width={22} height={20} viewBox="0 0 26 22" fill="none" stroke={color} strokeWidth={2}><Rect x={2} y={3} width={22} height={16} rx={3} /></Svg>
+/** Livre ouvert (onglet Réservations). */
+export const BookIcon = ({ color }: P) => (
+  <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round"><Path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><Path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></Svg>
 )
 export const ChatIcon = ({ color }: P) => (
   <Svg width={20} height={20} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round"><Path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z" /></Svg>
