@@ -1,4 +1,4 @@
-import { cellState, isFree, proposal, slotInterval, subtract, toggleSlot, weekStart } from '@/lib/agenda'
+import { addRange, cellState, dayRanges, formatMinute, isFree, proposal, removeRange, slotInterval, subtract, weekStart } from '@/lib/agenda'
 import type { Interval } from '@/lib/matching'
 
 // Monday 6 July 2026, local time.
@@ -24,15 +24,32 @@ describe('free / busy per slot', () => {
     expect(isFree([[at(0, 18), at(0, 18, 30)], [at(0, 20), at(0, 20, 30)]], evening)).toBe(true)
   })
 
-  test('toggleSlot marks a slot free, then busy again', () => {
-    const noon = slotInterval(week, 2, 1)
-    const on = toggleSlot([], noon)
-    expect(isFree(on, noon)).toBe(true)
-    expect(isFree(toggleSlot(on, noon), noon)).toBe(false)
-  })
-
   test('subtract keeps what is outside the cut', () => {
     expect(subtract([range(0, 8, 23)], range(0, 12, 14))).toEqual([range(0, 8, 12), range(0, 14, 23)])
+  })
+})
+
+describe('my ranges, day by day', () => {
+  test('a range is added and removed to the quarter hour', () => {
+    const mine = addRange([], week, 1, [18 * 60 + 30, 22 * 60])
+    expect(dayRanges(mine, week, 1)).toEqual([[1110, 1320]])
+    expect(formatMinute(1110)).toBe('18:30')
+    expect(dayRanges(mine, week, 0)).toEqual([])
+    expect(removeRange(mine, week, 1, [1110, 1320])).toEqual([])
+  })
+
+  test('overlapping ranges merge, a range can end at midnight', () => {
+    let mine = addRange([], week, 4, [18 * 60, 21 * 60])
+    mine = addRange(mine, week, 4, [20 * 60, 24 * 60])
+    expect(dayRanges(mine, week, 4)).toEqual([[1080, 1440]])
+    expect(formatMinute(1440)).toBe('24:00')
+    // Midnight belongs to Friday, not to Saturday.
+    expect(dayRanges(mine, week, 5)).toEqual([])
+  })
+
+  test('a range of an hour or more makes its slot free in the friends grid', () => {
+    expect(isFree(addRange([], week, 3, [12 * 60, 13 * 60]), slotInterval(week, 3, 1))).toBe(true)
+    expect(isFree(addRange([], week, 3, [12 * 60, 12 * 60 + 45]), slotInterval(week, 3, 1))).toBe(false)
   })
 })
 
@@ -52,5 +69,11 @@ describe('friends grid', () => {
     expect(new Date(p.start)).toEqual(at(5, 19))
     expect(p.invitees).toBe('a')
     expect(new Date(proposal(week, 0, 1, friends, []).start)).toEqual(at(0, 12, 30))
+  })
+
+  test('the proposal starts when my own range starts inside the slot', () => {
+    expect(new Date(proposal(week, 5, 3, friends, ['a'], [[at(5, 18, 30), at(5, 22)]]).start)).toEqual(at(5, 18, 30))
+    // My range starts before the slot: the slot's start.
+    expect(new Date(proposal(week, 5, 3, friends, ['a'], [range(5, 16, 22)]).start)).toEqual(at(5, 18))
   })
 })

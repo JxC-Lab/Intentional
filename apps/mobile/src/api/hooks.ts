@@ -23,7 +23,14 @@ const weekBounds = (weekStart: Date) => {
 }
 
 export const useMe = () => useQuery({ queryKey: keys.me, queryFn: api.getMe })
-export const useFriends = () => useQuery({ queryKey: keys.friends, queryFn: api.getFriends })
+/** While a request is waiting for an answer, the list is refreshed so « En attente » turns into « Ami·e ». */
+export const useFriends = () =>
+  useQuery({ queryKey: keys.friends, queryFn: api.getFriends, refetchInterval: q => (q.state.data?.some(f => f.status === 'pending') ? 5000 : false) })
+
+export function useRequestFriend() {
+  const qc = useQueryClient()
+  return useMutation({ mutationFn: (userId: string) => api.requestFriend(userId), onSuccess: () => qc.invalidateQueries({ queryKey: keys.friends }) })
+}
 export const useHangouts = () => useQuery({ queryKey: keys.hangouts, queryFn: () => api.listHangouts() })
 export const useHangout = (id: string) => useQuery({ queryKey: keys.hangout(id), queryFn: () => api.getHangout(id), enabled: !!id })
 export const useMatching = (id: string, enabled = true) => useQuery({ queryKey: keys.matching(id), queryFn: () => api.getMatching(id), enabled: enabled && !!id })

@@ -1,5 +1,5 @@
 import type {
-  Availability, ChatMessage, WeekAvailability, ContactMatch, Conversation, EventItem, Friend, Hangout, HangoutCreate,
+  Availability, ChatMessage, Circle, WeekAvailability, ContactMatch, Conversation, EventItem, Friend, Hangout, HangoutCreate,
   InviteLink, LocationShare, LocationUpdate, MatchingResult, Me, MePatch, ParticipantStatus,
   PurchaseVerify, Tokens, UUID,
 } from './types'
@@ -30,6 +30,10 @@ export interface IntentionalApi {
   exportMe(): Promise<unknown>
   matchContacts(phoneHashes: string[]): Promise<ContactMatch[]>
   getFriends(): Promise<Friend[]>
+  /** `POST /friends/requests`: asks `userId` to be friends (accepted at once if they had asked me first). */
+  requestFriend(userId: UUID, circle?: Circle): Promise<Friend>
+  /** `PATCH /friends/requests/{user_id}`: accept, decline or block a request; or change a friend's circle. */
+  answerFriendRequest(userId: UUID, body: { status?: 'accepted' | 'declined' | 'blocked'; circle?: Circle }): Promise<Friend>
 
   // L2 — hangouts & matching
   listHangouts(params?: { status?: 'upcoming' }): Promise<Hangout[]>

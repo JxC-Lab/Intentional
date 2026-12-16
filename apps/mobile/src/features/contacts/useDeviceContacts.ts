@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Contact, ContactField, getPermissionsAsync, requestPermissionsAsync } from 'expo-contacts'
 import { Platform } from 'react-native'
 import { api, isMockApi } from '@/api'
+import { DEMO_PHONES } from '@/api/mock/demo'
 import type { PublicUser } from '@/api/types'
 import { hashPhone } from '@/lib/hash'
 import { toE164 } from '@/lib/phone'
@@ -15,7 +16,12 @@ export type ContactsState =
   | { status: 'denied' }
   | { status: 'ready'; onApp: PublicUser[]; notOnApp: DeviceContact[] }
 
+/** Demo address book (web, or a device with no contact): four people are on the app (`mock/seed.ts`). */
 const DEMO: { name: string; phone: string }[] = [
+  { name: 'Chloé S.', phone: DEMO_PHONES.chloe },
+  { name: 'Lilou M.', phone: DEMO_PHONES.lilou },
+  { name: 'Jules', phone: DEMO_PHONES.jules },
+  { name: 'Isaure P.', phone: DEMO_PHONES.isaure },
   { name: 'Marie L.', phone: '+33611111111' },
   { name: 'Théo B.', phone: '+33622222222' },
 ]
@@ -53,4 +59,5 @@ export async function loadContacts(): Promise<ContactsState> {
   }
 }
 
-export const useDeviceContacts = () => useQuery({ queryKey: ['device-contacts'], queryFn: loadContacts, staleTime: 5 * 60_000 })
+/** `enabled: false` until the person agreed: on a phone, reading the address book asks for the permission. */
+export const useDeviceContacts = (enabled = true) => useQuery({ queryKey: ['device-contacts'], queryFn: loadContacts, staleTime: 5 * 60_000, enabled })

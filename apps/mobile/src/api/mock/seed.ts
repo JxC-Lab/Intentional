@@ -1,11 +1,14 @@
 import { slotInterval, weekStart, type SlotIndex } from '@/lib/agenda'
 import { merge, type Interval } from '@/lib/matching'
-import type { Circle, Conversation, ChatMessage, EventItem, Hangout, Me, PublicUser } from '../types'
+import { DEMO_PHONES } from './demo'
+import type { Circle, Conversation, ChatMessage, EventItem, FriendshipStatus, Hangout, Me, PublicUser } from '../types'
 
 /** Content of the mockups (people, places, copy), placed on real dates relative to `now`. */
 export interface Db {
   me: Me
-  users: Record<string, PublicUser & { phone_hash?: string; circle?: Circle; note?: string; geo?: { lat: number; lng: number } }>
+  users: Record<string, PublicUser & { phone?: string; circle?: Circle; note?: string; geo?: { lat: number; lng: number } }>
+  /** My side of each friendship, by user id (a missing id: not friends). */
+  friends: Record<string, { status: FriendshipStatus; circle: Circle }>
   hangouts: Hangout[]
   /** availabilities[hangoutId][userId] */
   availabilities: Record<string, Record<string, Interval[]>>
@@ -51,6 +54,12 @@ export function seed(now = new Date()): Db {
     'u-dan': user('u-dan', 'Dan', 'dan', 'large'),
     'u-lilou': user('u-lilou', 'Lilou', 'lilou', 'large'),
   }
+  // Numbers of the demo address book (`features/contacts/useDeviceContacts.ts`): these people are found
+  // by the contact matching of a new account.
+  Object.assign(users['u-chloe']!, { phone: DEMO_PHONES.chloe })
+  Object.assign(users['u-lilou']!, { phone: DEMO_PHONES.lilou })
+  Object.assign(users['u-jules']!, { phone: DEMO_PHONES.jules })
+  Object.assign(users['u-isaure']!, { phone: DEMO_PHONES.isaure })
   users['u-theo']!.geo = { lat: 50.6405, lng: 3.0710 }
   users['u-marie']!.geo = { lat: 50.6320, lng: 3.0580 }
   users['u-chloe']!.geo = { lat: 50.6290, lng: 3.0700 }
@@ -163,5 +172,27 @@ export function seed(now = new Date()): Db {
     'c-chloe': [msg('m4', true, 'Hâte de te voir dimanche !', 12, 15), msg('m5', false, '✓✓ J’ai hâte !', 12, 20)],
   }
 
-  return { me, users, hangouts, availabilities, generalAvailability, events, conversations, messages, invites: {} }
+  const friends: Db['friends'] = Object.fromEntries(Object.values(users).map(u => [u.id, { status: 'accepted' as const, circle: u.circle ?? 'large' }]))
+  return { me, users, friends, hangouts, availabilities, generalAvailability, events, conversations, messages, invites: {} }
+}
+
+
+/**
+ * A brand-new account (any number other than the demo one): default name like the backend
+ * (« Membre 78 »), no friend, no hangout, no availability. The other people of the demo exist, so the
+ * contact matching finds some of them, and the events nearby are there.
+ */
+export function freshAccount(phone: string, now = new Date()): Db {
+  const db = seed(now)
+  db.me = {
+    id: 'u-me', display_name: `Membre ${phone.slice(-2)}`, avatar_url: null, phone_e164: phone, city: null,
+    theme: 'light', is_private: true, ensemble_unlocked: false,
+  }
+  db.friends = {}
+  db.hangouts = []
+  db.availabilities = {}
+  db.generalAvailability[db.me.id] = []
+  db.conversations = []
+  db.messages = {}
+  return db
 }

@@ -1,12 +1,17 @@
 import { haversine, LILLE_GRAND_PLACE, roundTo100 } from '@/lib/geo'
+import { hashPhone } from '@/lib/hash'
 import { match, merge, type Interval } from '@/lib/matching'
 import { ApiError, type IntentionalApi } from '../client'
 import { tokenStore } from '../tokenStore'
 import type { Availability, Friend, Hangout, MatchingResult, PublicUser } from '../types'
-import { seed, type Db } from './seed'
+import { loadDb, saveDb } from './persist'
+import { DEMO_ACCOUNT_PHONE } from './demo'
+import { freshAccount, seed, type Db } from './seed'
 
 const MAX_PARTICIPANTS = 16 // RM-02: creator + 15 invitees
 export const MOCK_ENSEMBLE_CODE = 'ENSEMBLE-2026'
+/** In the demo, people accept a friend request after this delay. */
+const MOCK_ACCEPT_MS = 4000
 
 const clone = <T>(v: T): T => (v === undefined ? v : (JSON.parse(JSON.stringify(v)) as T))
 let seq = 0
@@ -21,14 +26,33 @@ export class MockApi implements IntentionalApi {
   db: Db
   private sharePlace = 'Brasserie du Nord'
 
-  constructor(private latencyMs = 180, now = new Date()) {
-    this.db = seed(now)
+  /**
+   * @param persistKey web demo only (the PWA): keeps the data in localStorage, so an account created in
+   *   the demo survives the app being closed. Without it, every launch starts from the seed.
+   */
+  constructor(private latencyMs = 180, now = new Date(), private persistKey?: string) {
+    this.db = (persistKey && loadDb(persistKey)) || seed(now)
   }
 
   private async delay<T>(fn: () => T): Promise<T> {
     if (this.latencyMs) await new Promise(r => setTimeout(r, this.latencyMs))
-    return clone(fn())
+    const out = clone(fn())
+    this.save()
+    return out
   }
+
+  private save() {
+    if (this.persistKey) saveDb(this.persistKey, this.db)
+  }
+
+  private friendOf(uid: string): Friend {
+    const u = this.db.users[uid]
+    const f = this.db.friends[uid]
+    if (!u || !f) throw new ApiError(404, 'friend_not_found', 'Ami·e introuvable')
+    return { id: u.id, display_name: u.display_name, avatar_url: u.avatar_url, status: f.status, circle: f.circle, note: u.note ?? null }
+  }
+
+  private isFriend = (uid: string) => this.db.friends[uid]?.status === 'accepted'
 
   private get mePublic(): PublicUser {
     const { id: uid, display_name, avatar_url } = this.db.me
@@ -61,7 +85,13 @@ export class MockApi implements IntentionalApi {
   verifyOtp: IntentionalApi['verifyOtp'] = async (phone, code) => {
     const tokens = await this.delay(() => {
       if (!/^\d{6}$/.test(code)) throw new ApiError(400, 'invalid_code', 'Code invalide')
-      this.db.me.phone_e164 = phone
+      // The demo number opens Jordan's account (every mockup filled in); any other number opens a new
+      // account, kept until someone signs in with another number.
+      if (phone === DEMO_ACCOUNT_PHONE) {
+        if (this.db.me.phone_e164 !== phone) this.db = seed()
+      } else if (this.db.me.phone_e164 !== phone) {
+        this.db = freshAccount(phone)
+      }
       return { access_token: `mock-access-${code}`, refresh_token: `mock-refresh-${code}` }
     })
     await tokenStore.set(tokens)
@@ -81,14 +111,43 @@ export class MockApi implements IntentionalApi {
   exportMe: IntentionalApi['exportMe'] = () => this.delay(() => ({
     user: this.db.me,
     hangouts: this.db.hangouts.filter(h => h.creator.id === this.db.me.id || h.participants.some(p => p.user?.id === this.db.me.id)),
-    friends: Object.values(this.db.users).map(u => ({ id: u.id, display_name: u.display_name, circle: u.circle })),
+    friends: Object.keys(this.db.friends).map(uid => this.friendOf(uid)),
   }))
-  matchContacts: IntentionalApi['matchContacts'] = hashes => this.delay(() => {
-    const set = new Set(hashes)
-    return Object.values(this.db.users).filter(u => u.phone_hash && set.has(u.phone_hash)).map(u => ({ phone_hash: u.phone_hash!, user: { id: u.id, display_name: u.display_name, avatar_url: u.avatar_url } }))
+  matchContacts: IntentionalApi['matchContacts'] = async hashes => {
+    const wanted = new Set(hashes)
+    const people = Object.values(this.db.users).filter(u => u.phone)
+    const hashed = await Promise.all(people.map(async u => ({ u, hash: await hashPhone(u.phone!) })))
+    return this.delay(() => hashed.filter(x => wanted.has(x.hash)).map(({ u, hash }) => ({ phone_hash: hash, user: { id: u.id, display_name: u.display_name, avatar_url: u.avatar_url } })))
+  }
+  getFriends: IntentionalApi['getFriends'] = () => this.delay(() => Object.keys(this.db.friends).map(uid => this.friendOf(uid)))
+  requestFriend: IntentionalApi['requestFriend'] = (uid, circle) => this.delay(() => {
+    if (!this.db.users[uid]) throw new ApiError(404, 'user_not_found', 'Utilisateur·rice introuvable')
+    if (this.db.friends[uid]) throw new ApiError(409, 'already_requested', 'Demande déjà envoyée ou relation existante')
+    this.db.friends[uid] = { status: 'pending', circle: circle ?? 'proche' }
+    // Demo: the other person says yes a few seconds later (never under Jest, where latency is 0).
+    if (this.latencyMs) {
+      setTimeout(() => {
+        const f = this.db.friends[uid]
+        if (f?.status === 'pending') {
+          f.status = 'accepted'
+          this.save()
+        }
+      }, MOCK_ACCEPT_MS)
+    }
+    return this.friendOf(uid)
   })
-  getFriends: IntentionalApi['getFriends'] = () => this.delay(() =>
-    Object.values(this.db.users).map((u): Friend => ({ id: u.id, display_name: u.display_name, avatar_url: u.avatar_url, status: 'accepted', circle: u.circle ?? 'large', note: u.note ?? null })))
+  answerFriendRequest: IntentionalApi['answerFriendRequest'] = (uid, body) => this.delay(() => {
+    const f = this.db.friends[uid]
+    if (!f) throw new ApiError(404, 'request_not_found', 'Demande introuvable')
+    if (body.status === 'declined') {
+      const out: Friend = { ...this.friendOf(uid), status: 'pending' }
+      delete this.db.friends[uid]
+      return out
+    }
+    if (body.status) f.status = body.status
+    if (body.circle) f.circle = body.circle
+    return this.friendOf(uid)
+  })
 
   // L2
   listHangouts: IntentionalApi['listHangouts'] = params => this.delay(() => {
@@ -113,6 +172,7 @@ export class MockApi implements IntentionalApi {
         ...body.invitee_ids.map(uid => {
           const u = this.db.users[uid]
           if (!u) throw new ApiError(422, 'unknown_user', 'Invité·e inconnu·e')
+          if (!this.isFriend(uid)) throw new ApiError(422, 'not_a_friend', 'On ne peut inviter que ses ami·es')
           return { user: { id: u.id, display_name: u.display_name, avatar_url: u.avatar_url }, invite_label: null, status: 'invited' as const, responded_at: null }
         }),
       ],
@@ -248,7 +308,7 @@ export class MockApi implements IntentionalApi {
   })
   /** Friends only: free/busy intervals of people who are not my friends are never returned. */
   getFriendsAvailability: IntentionalApi['getFriendsAvailability'] = (ids, range) => this.delay(() =>
-    Object.fromEntries(ids.filter(uid => uid in this.db.users).map(uid => [uid, this.inRange(uid, range)])))
+    Object.fromEntries(ids.filter(this.isFriend).map(uid => [uid, this.inRange(uid, range)])))
 
   previewMatching: IntentionalApi['previewMatching'] = body => this.delay(() => {
     const from = new Date(body.search_from)

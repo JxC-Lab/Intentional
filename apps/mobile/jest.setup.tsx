@@ -28,3 +28,11 @@ jest.mock('expo-secure-store', () => {
     deleteItemAsync: async (k: string) => void store.delete(k),
   }
 })
+
+// Empty address book, permission granted: the app falls back to its demo contacts.
+jest.mock('expo-contacts', () => ({
+  ContactField: { FULL_NAME: 'fullName', PHONES: 'phones' },
+  Contact: { getAllDetails: async () => [] },
+  getPermissionsAsync: async () => ({ granted: true }),
+  requestPermissionsAsync: async () => ({ granted: true }),
+}))
