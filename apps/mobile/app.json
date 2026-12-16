@@ -1,0 +1,87 @@
+{
+  "expo": {
+    "name": "Intentional",
+    "slug": "intentional",
+    "scheme": "intentional",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "backgroundColor": "#F4F4F4",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.intentional",
+      "associatedDomains": [
+        "applinks:intentional.app"
+      ]
+    },
+    "android": {
+      "package": "app.intentional",
+      "adaptiveIcon": {
+        "backgroundColor": "#E8421E",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "READ_CONTACTS",
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION"
+      ],
+      "intentFilters": [
+        {
+          "action": "VIEW",
+          "autoVerify": true,
+          "data": [
+            {
+              "scheme": "https",
+              "host": "intentional.app",
+              "pathPrefix": "/i/"
+            }
+          ],
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
+        }
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "name": "Intentional",
+      "shortName": "Intentional",
+      "lang": "fr",
+      "backgroundColor": "#F4F4F4"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-secure-store",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#E8421E"
+        }
+      ],
+      [
+        "expo-contacts",
+        {
+          "contactsPermission": "Intentional compare des empreintes chiffrées de tes contacts pour retrouver tes ami·es déjà inscrit·es. Les numéros ne quittent jamais ton téléphone."
+        }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Ta position est partagée uniquement avec les ami·es que tu choisis, pendant la durée que tu fixes."
+        }
+      ]
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}

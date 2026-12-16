@@ -1,0 +1,9 @@
+# Commun à tout le dépôt ; chaque app garde son propre .gitignore.
+.DS_Store
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+__pycache__/
+*.pyc

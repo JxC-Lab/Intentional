@@ -1,0 +1,770 @@
+openapi: 3.1.0
+info:
+  title: Intentional API
+  version: 1.0.0
+  description: |
+    **Contrat de référence** entre `apps/mobile` et `apps/api` (décision du 3 décembre 2026 :
+    le backend s'aligne sur le front et le cahier des charges v1.1).
+
+    - Routes du cahier des charges §6, préfixe `/api/v1`.
+    - Les routes et champs marqués `x-status: proposed` viennent des maquettes (design v2) et ne
+      figurent pas dans le cahier v1.1. Le front les utilise déjà via son API simulée.
+    - Authentification `Authorization: Bearer <access_token>` sauf mention `security: []`.
+    - Dates en ISO 8601 avec fuseau ; stockage et calcul en UTC (§7.4).
+    - Toute erreur suit le schéma `ErrorBody`.
+
+    La spec réellement exposée par le backend est générée dans `openapi.backend.json` ;
+    `scripts/compare.py` mesure l'écart entre les deux.
+servers:
+  - url: /api/v1
+security:
+  - bearerAuth: []
+tags:
+  - name: L1 — comptes et ami·es
+  - name: L2 — hangouts et matching
+  - name: L3 — invitations
+  - name: L4 — improvisé
+  - name: L5 — notifications
+  - name: 'L6 — #Ensemble'
+  - name: L7 — évènements
+  - name: Agenda (proposé)
+
+paths:
+  # ---------------------------------------------------------------- L1
+  /auth/otp/request:
+    post:
+      tags: [L1 — comptes et ami·es]
+      summary: Envoie un code SMS (public, rate limité par numéro, IP et préfixe pays)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone_e164]
+              properties:
+                phone_e164: { $ref: '#/components/schemas/PhoneE164' }
+      responses:
+        '204': { description: Code envoyé }
+        '422': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /auth/otp/verify:
+    post:
+      tags: [L1 — comptes et ami·es]
+      summary: Vérifie le code ; crée le compte au premier passage ; renvoie access + refresh
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone_e164, code]
+              properties:
+                phone_e164: { $ref: '#/components/schemas/PhoneE164' }
+                code: { type: string, pattern: '^[0-9]{6}$' }
+      responses:
+        '200': { description: Jetons, content: { application/json: { schema: { $ref: '#/components/schemas/Tokens' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /auth/refresh:
+    post:
+      tags: [L1 — comptes et ami·es]
+      summary: Rotation du refresh token (l'ancien est révoqué)
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshBody' }
+      responses:
+        '200': { description: Nouveaux jetons, content: { application/json: { schema: { $ref: '#/components/schemas/Tokens' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+  /auth/logout:
+    post:
+      tags: [L1 — comptes et ami·es]
+      summary: Révoque le refresh token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RefreshBody' }
+      responses:
+        '204': { description: Révoqué }
+  /users/me:
+    get:
+      tags: [L1 — comptes et ami·es]
+      summary: Mon profil
+      responses:
+        '200': { description: Profil, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }
+        '401': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [L1 — comptes et ami·es]
+      summary: Modifier nom, ville, thème, confidentialité
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MePatch' }
+      responses:
+        '200': { description: Profil modifié, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }
+        '422': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [L1 — comptes et ami·es]
+      summary: Supprime le compte (suppression logique, purge sous 30 jours — RGPD)
+      responses:
+        '204': { description: Compte supprimé }
+  /users/me/export:
+    get:
+      tags: [L1 — comptes et ami·es]
+      summary: Export JSON de mes données personnelles (RGPD)
+      responses:
+        '200': { description: Export, content: { application/json: { schema: { type: object } } } }
+  /contacts/match:
+    post:
+      tags: [L1 — comptes et ami·es]
+      summary: Envoie des hashes de numéros (SHA-256 salé, E.164), renvoie les inscrit·es correspondant·es
+      description: Les hashes reçus ne sont jamais conservés. Rate limité.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone_hashes]
+              properties:
+                phone_hashes:
+                  type: array
+                  maxItems: 2000
+                  items: { $ref: '#/components/schemas/PhoneHash' }
+      responses:
+        '200':
+          description: Correspondances
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ContactMatch' } } } }
+        '429': { $ref: '#/components/responses/Error' }
+  /friends:
+    get:
+      tags: [L1 — comptes et ami·es]
+      summary: Mes ami·es, avec leur cercle
+      responses:
+        '200':
+          description: Liste
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Friend' } } } }
+  /friends/requests:
+    post:
+      tags: [L1 — comptes et ami·es]
+      summary: Demande d'ami·e
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [user_id]
+              properties:
+                user_id: { $ref: '#/components/schemas/UUID' }
+                circle: { $ref: '#/components/schemas/Circle' }
+      responses:
+        '201': { description: Demande créée, content: { application/json: { schema: { $ref: '#/components/schemas/Friend' } } } }
+        '409': { $ref: '#/components/responses/Error' }
+  /friends/requests/{id}:
+    patch:
+      tags: [L1 — comptes et ami·es]
+      summary: Accepter, refuser ou bloquer une demande ; changer le cercle
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                status: { type: string, enum: [accepted, declined, blocked] }
+                circle: { $ref: '#/components/schemas/Circle' }
+      responses:
+        '200': { description: Relation mise à jour, content: { application/json: { schema: { $ref: '#/components/schemas/Friend' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+
+  # ---------------------------------------------------------------- L2
+  /hangouts:
+    get:
+      tags: [L2 — hangouts et matching]
+      summary: Mes hangouts (créés ou reçus)
+      parameters:
+        - name: status
+          in: query
+          required: false
+          schema: { type: string, enum: [upcoming] }
+      responses:
+        '200':
+          description: Liste
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Hangout' } } } }
+    post:
+      tags: [L2 — hangouts et matching]
+      summary: Créer un hangout (au plus 15 invité·es, RM-02)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HangoutCreate' }
+      responses:
+        '201': { description: Créé, content: { application/json: { schema: { $ref: '#/components/schemas/Hangout' } } } }
+        '422': { $ref: '#/components/responses/Error' }
+  /hangouts/{id}:
+    parameters: [{ $ref: '#/components/parameters/Id' }]
+    get:
+      tags: [L2 — hangouts et matching]
+      summary: Détail (créateur·rice ou participant·e uniquement, sinon 404)
+      responses:
+        '200': { description: Hangout, content: { application/json: { schema: { $ref: '#/components/schemas/Hangout' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+    patch:
+      tags: [L2 — hangouts et matching]
+      summary: Modifier (créateur·rice seulement)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HangoutPatch' }
+      responses:
+        '200': { description: Hangout, content: { application/json: { schema: { $ref: '#/components/schemas/Hangout' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+    delete:
+      tags: [L2 — hangouts et matching]
+      summary: Annuler (créateur·rice seulement) ; le statut passe à `cancelled`
+      responses:
+        '204': { description: Annulé }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /hangouts/{id}/availabilities:
+    put:
+      tags: [L2 — hangouts et matching]
+      summary: Remplace mes disponibilités pour ce hangout
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [slots]
+              properties:
+                slots: { type: array, items: { $ref: '#/components/schemas/Availability' } }
+      responses:
+        '204': { description: Remplacées }
+        '422': { $ref: '#/components/responses/Error' }
+  /hangouts/{id}/matching:
+    get:
+      tags: [L2 — hangouts et matching]
+      summary: Créneaux communs (au plus 5, RM-01) ; repli sur N-1 participant·es (RM-03)
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: Résultat, content: { application/json: { schema: { $ref: '#/components/schemas/MatchingResult' } } } }
+  /hangouts/{id}/confirm:
+    post:
+      tags: [L2 — hangouts et matching]
+      summary: Confirmer un créneau (créateur·rice seulement)
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MatchingSlot' }
+      responses:
+        '200': { description: Confirmé, content: { application/json: { schema: { $ref: '#/components/schemas/Hangout' } } } }
+        '403': { $ref: '#/components/responses/Error' }
+        '409': { $ref: '#/components/responses/Error' }
+  /hangouts/{id}/respond:
+    post:
+      tags: [L2 — hangouts et matching]
+      summary: Accepter, décliner ou « peut-être »
+      description: Renvoyer `maybe` après un refus sert aussi à annuler sa réponse (« Indisponible · Annuler » du design v2).
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [accepted, declined, maybe] }
+      responses:
+        '200': { description: Hangout à jour, content: { application/json: { schema: { $ref: '#/components/schemas/Hangout' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+  /matching/preview:
+    post:
+      tags: [L2 — hangouts et matching]
+      x-status: proposed
+      summary: Aperçu du créneau commun pendant la saisie du formulaire de création
+      description: Utilise les disponibilités générales (celles de l'Agenda) des invité·es.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [invitee_ids, search_from, search_to, duration_min]
+              properties:
+                invitee_ids: { type: array, maxItems: 15, items: { $ref: '#/components/schemas/UUID' } }
+                search_from: { $ref: '#/components/schemas/DateTime' }
+                search_to: { $ref: '#/components/schemas/DateTime' }
+                duration_min: { type: integer, minimum: 15, maximum: 1440 }
+      responses:
+        '200': { description: Résultat, content: { application/json: { schema: { $ref: '#/components/schemas/MatchingResult' } } } }
+
+  # ---------------------------------------------------------------- Agenda (design v2 §5.9)
+  /me/availability:
+    get:
+      tags: [Agenda (proposé)]
+      x-status: proposed
+      summary: Mes disponibilités générales sur une période
+      parameters:
+        - { name: from, in: query, required: true, schema: { $ref: '#/components/schemas/DateTime' } }
+        - { name: to, in: query, required: true, schema: { $ref: '#/components/schemas/DateTime' } }
+      responses:
+        '200':
+          description: Intervalles libres, tronqués à la période
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Availability' } } } }
+    put:
+      tags: [Agenda (proposé)]
+      x-status: proposed
+      summary: Remplace mes disponibilités générales sur la période (une semaine)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/WeekAvailability' }
+      responses:
+        '204': { description: Remplacées }
+        '422': { $ref: '#/components/responses/Error' }
+  /friends/availability:
+    get:
+      tags: [Agenda (proposé)]
+      x-status: proposed
+      summary: Libre / occupé de mes ami·es sur une période
+      description: |
+        Uniquement des intervalles libres, jamais le détail d'un agenda. Les identifiants qui ne
+        sont pas des ami·es acceptés sont ignorés (absents de la réponse).
+      parameters:
+        - name: ids
+          in: query
+          required: true
+          description: Identifiants séparés par des virgules (au plus 15)
+          schema: { type: string }
+        - { name: from, in: query, required: true, schema: { $ref: '#/components/schemas/DateTime' } }
+        - { name: to, in: query, required: true, schema: { $ref: '#/components/schemas/DateTime' } }
+      responses:
+        '200':
+          description: Intervalles libres par ami·e
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: { type: array, items: { $ref: '#/components/schemas/Availability' } }
+
+  # ---------------------------------------------------------------- L3
+  /hangouts/{id}/invites:
+    post:
+      tags: [L3 — invitations]
+      summary: Génère un lien d'invitation pour une personne non inscrite
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [label]
+              properties:
+                label: { type: string, maxLength: 100, description: 'Prénom affiché, jamais le numéro' }
+      responses:
+        '201': { description: Lien, content: { application/json: { schema: { $ref: '#/components/schemas/InviteLink' } } } }
+        '422': { $ref: '#/components/responses/Error' }
+  /i/{token}:
+    get:
+      tags: [L3 — invitations]
+      summary: Page web publique de l'invitation (HTML, servie hors préfixe /api/v1)
+      security: []
+      parameters: [{ $ref: '#/components/parameters/Token' }]
+      responses:
+        '200': { description: Page HTML, content: { text/html: { schema: { type: string } } } }
+        '404': { description: Lien inconnu ou expiré }
+  /i/{token}/respond:
+    post:
+      tags: [L3 — invitations]
+      summary: Réponse sans compte (public, rate limité)
+      security: []
+      parameters: [{ $ref: '#/components/parameters/Token' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status: { type: string, enum: [accepted, declined, maybe] }
+      responses:
+        '204': { description: Réponse enregistrée }
+        '404': { $ref: '#/components/responses/Error' }
+        '429': { $ref: '#/components/responses/Error' }
+  /invites/claim:
+    post:
+      tags: [L3 — invitations]
+      summary: Associe un token à mon compte après installation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string }
+      responses:
+        '200': { description: Hangout rejoint, content: { application/json: { schema: { $ref: '#/components/schemas/Hangout' } } } }
+        '404': { $ref: '#/components/responses/Error' }
+        '410': { $ref: '#/components/responses/Error' }
+
+  # ---------------------------------------------------------------- L4
+  /location/shares:
+    post:
+      tags: [L4 — improvisé]
+      summary: Démarre un partage de position (destinataires parmi les ami·es, 15 min à 4 h)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [recipient_ids, duration_min]
+              properties:
+                recipient_ids: { type: array, minItems: 1, items: { $ref: '#/components/schemas/UUID' } }
+                duration_min: { type: integer, minimum: 15, maximum: 240 }
+      responses:
+        '201': { description: Partage, content: { application/json: { schema: { $ref: '#/components/schemas/LocationShare' } } } }
+        '422': { $ref: '#/components/responses/Error' }
+  /location/shares/{id}:
+    delete:
+      tags: [L4 — improvisé]
+      summary: Arrête un partage ; les positions sont effacées
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '204': { description: Arrêté }
+  /ws/location:
+    get:
+      tags: [L4 — improvisé]
+      summary: WebSocket des positions autorisées
+      description: |
+        Connexion `wss://…/api/v1/ws/location?token=<access_token>`.
+        Le client envoie `{"type": "position", "lat", "lng", "accuracy"?, "ts"}` ; le serveur pousse des
+        `LocationUpdate` aux seul·es destinataires. Distance calculée côté serveur, arrondie à 100 m.
+      security: []
+      parameters:
+        - { name: token, in: query, required: true, schema: { type: string } }
+      responses:
+        '101': { description: Protocole basculé en WebSocket }
+
+  # ---------------------------------------------------------------- L5 / L6
+  /devices:
+    post:
+      tags: [L5 — notifications]
+      summary: Enregistre un token push
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token, platform]
+              properties:
+                token: { type: string }
+                platform: { type: string, enum: [ios, android] }
+      responses:
+        '204': { description: Enregistré }
+  /purchases/verify:
+    post:
+      tags: ['L6 — #Ensemble']
+      summary: Vérifie un reçu d'achat intégré ou un code de la version physique
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PurchaseVerify' }
+      responses:
+        '200': { description: Profil avec ensemble_unlocked, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }
+        '400': { $ref: '#/components/responses/Error' }
+
+  # ---------------------------------------------------------------- L7
+  /events:
+    get:
+      tags: [L7 — évènements]
+      summary: Évènements à proximité
+      parameters:
+        - { name: lat, in: query, required: true, schema: { type: number } }
+        - { name: lng, in: query, required: true, schema: { type: number } }
+        - { name: radius, in: query, required: true, description: Mètres, schema: { type: integer, minimum: 1, maximum: 100000 } }
+        - { name: from, in: query, required: false, schema: { $ref: '#/components/schemas/DateTime' } }
+      responses:
+        '200':
+          description: Liste triée par date
+          content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/EventItem' } } } }
+  /events/{id}/join:
+    post:
+      tags: [L7 — évènements]
+      summary: Rejoindre un évènement ; un second appel me désinscrit
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { description: Évènement à jour, content: { application/json: { schema: { $ref: '#/components/schemas/EventItem' } } } }
+        '409': { description: Complet, content: { application/json: { schema: { $ref: '#/components/schemas/ErrorBody' } } } }
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/UUID' }
+    Token:
+      name: token
+      in: path
+      required: true
+      schema: { type: string }
+
+  responses:
+    Error:
+      description: Erreur
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorBody' }
+
+  schemas:
+    UUID: { type: string, format: uuid }
+    DateTime: { type: string, format: date-time }
+    PhoneE164: { type: string, pattern: '^\+[1-9][0-9]{7,14}$', examples: ['+33612345678'] }
+    PhoneHash: { type: string, pattern: '^[0-9a-f]{64}$', description: SHA-256 salé du numéro E.164 }
+    Theme: { type: string, enum: [light, dim, dark] }
+    Circle:
+      type: string
+      enum: [intime, proche, large]
+      x-status: proposed
+    HangoutStatus: { type: string, enum: [draft, pending, confirmed, cancelled, done] }
+    HangoutKind: { type: string, enum: [in_person, video, spontaneous] }
+    ParticipantStatus: { type: string, enum: [invited, accepted, declined, maybe] }
+    FriendshipStatus: { type: string, enum: [pending, accepted, blocked] }
+
+    ErrorBody:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, examples: [hangout_not_found, too_many_invitees, otp_rate_limited] }
+            message: { type: string, description: Message lisible, en français }
+
+    Tokens:
+      type: object
+      required: [access_token, refresh_token]
+      properties:
+        access_token: { type: string, description: 'JWT, 15 minutes' }
+        refresh_token: { type: string, description: 'Opaque, 30 jours, rotation à chaque usage' }
+    RefreshBody:
+      type: object
+      required: [refresh_token]
+      properties:
+        refresh_token: { type: string }
+
+    PublicUser:
+      type: object
+      required: [id, display_name, avatar_url]
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        display_name: { type: string, maxLength: 100 }
+        avatar_url: { type: [string, 'null'], x-status: proposed }
+    Me:
+      allOf:
+        - $ref: '#/components/schemas/PublicUser'
+        - type: object
+          required: [phone_e164, city, theme, is_private, ensemble_unlocked]
+          properties:
+            phone_e164: { $ref: '#/components/schemas/PhoneE164' }
+            city: { type: [string, 'null'] }
+            theme: { $ref: '#/components/schemas/Theme' }
+            is_private: { type: boolean }
+            ensemble_unlocked: { type: boolean }
+    MePatch:
+      type: object
+      minProperties: 1
+      properties:
+        display_name: { type: string, minLength: 1, maxLength: 100 }
+        city: { type: [string, 'null'], maxLength: 100 }
+        theme: { $ref: '#/components/schemas/Theme' }
+        is_private: { type: boolean }
+    Friend:
+      allOf:
+        - $ref: '#/components/schemas/PublicUser'
+        - type: object
+          required: [status, circle, note]
+          properties:
+            status: { $ref: '#/components/schemas/FriendshipStatus' }
+            circle: { $ref: '#/components/schemas/Circle' }
+            note: { type: [string, 'null'], x-status: proposed, description: '« Dernier hangout il y a 2 semaines »' }
+    ContactMatch:
+      type: object
+      required: [phone_hash, user]
+      properties:
+        phone_hash: { $ref: '#/components/schemas/PhoneHash' }
+        user: { $ref: '#/components/schemas/PublicUser' }
+
+    Participant:
+      type: object
+      required: [user, invite_label, status, responded_at]
+      properties:
+        user:
+          oneOf:
+            - $ref: '#/components/schemas/PublicUser'
+            - type: 'null'
+        invite_label: { type: [string, 'null'], description: "Prénom d'un·e invité·e pas encore inscrit·e, jamais son numéro" }
+        status: { $ref: '#/components/schemas/ParticipantStatus' }
+        responded_at: { oneOf: [{ $ref: '#/components/schemas/DateTime' }, { type: 'null' }] }
+    GeoPoint:
+      type: object
+      required: [lat, lng]
+      properties:
+        lat: { type: number }
+        lng: { type: number }
+    Hangout:
+      type: object
+      required: [id, creator, title, category, kind, status, duration_min, search_from, search_to, confirmed_start, confirmed_end, place_name, place_geo, video_url, description, image_url, participants, created_at]
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        creator: { $ref: '#/components/schemas/PublicUser' }
+        title: { type: string, maxLength: 200 }
+        category: { type: [string, 'null'], x-status: proposed, description: 'Pastille choisie dans le formulaire (Diner, Café…)' }
+        kind: { $ref: '#/components/schemas/HangoutKind' }
+        status: { $ref: '#/components/schemas/HangoutStatus' }
+        duration_min: { type: integer, minimum: 15, maximum: 1440 }
+        search_from: { oneOf: [{ $ref: '#/components/schemas/DateTime' }, { type: 'null' }] }
+        search_to: { oneOf: [{ $ref: '#/components/schemas/DateTime' }, { type: 'null' }] }
+        confirmed_start: { oneOf: [{ $ref: '#/components/schemas/DateTime' }, { type: 'null' }] }
+        confirmed_end: { oneOf: [{ $ref: '#/components/schemas/DateTime' }, { type: 'null' }] }
+        place_name: { type: [string, 'null'] }
+        place_geo: { oneOf: [{ $ref: '#/components/schemas/GeoPoint' }, { type: 'null' }] }
+        video_url: { type: [string, 'null'] }
+        description: { type: [string, 'null'], x-status: proposed }
+        image_url: { type: [string, 'null'], x-status: proposed }
+        participants:
+          type: array
+          description: Tou·tes les participant·es, créateur·rice compris·e (statut `accepted`)
+          items: { $ref: '#/components/schemas/Participant' }
+        created_at: { $ref: '#/components/schemas/DateTime' }
+    HangoutCreate:
+      type: object
+      required: [title, duration_min, search_from, search_to, invitee_ids]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        category: { type: [string, 'null'], x-status: proposed }
+        kind: { $ref: '#/components/schemas/HangoutKind' }
+        duration_min: { type: integer, minimum: 15, maximum: 1440 }
+        search_from: { $ref: '#/components/schemas/DateTime' }
+        search_to: { $ref: '#/components/schemas/DateTime' }
+        place_name: { type: [string, 'null'], maxLength: 200 }
+        description: { type: [string, 'null'], maxLength: 280, x-status: proposed }
+        invitee_ids: { type: array, minItems: 1, maxItems: 15, items: { $ref: '#/components/schemas/UUID' } }
+    HangoutPatch:
+      type: object
+      minProperties: 1
+      properties:
+        title: { type: string, minLength: 1, maxLength: 200 }
+        category: { type: [string, 'null'] }
+        duration_min: { type: integer, minimum: 15, maximum: 1440 }
+        search_from: { $ref: '#/components/schemas/DateTime' }
+        search_to: { $ref: '#/components/schemas/DateTime' }
+        place_name: { type: [string, 'null'], maxLength: 200 }
+        description: { type: [string, 'null'], maxLength: 280 }
+    Availability:
+      type: object
+      required: [slot_start, slot_end]
+      properties:
+        slot_start: { $ref: '#/components/schemas/DateTime' }
+        slot_end: { $ref: '#/components/schemas/DateTime' }
+    WeekAvailability:
+      type: object
+      x-status: proposed
+      required: [from, to, slots]
+      properties:
+        from: { $ref: '#/components/schemas/DateTime' }
+        to: { $ref: '#/components/schemas/DateTime' }
+        slots:
+          type: array
+          description: Chaque intervalle doit tenir dans [from, to[ ; tout ce qui était dans la période est remplacé
+          items: { $ref: '#/components/schemas/Availability' }
+    MatchingSlot:
+      type: object
+      required: [start, end]
+      properties:
+        start: { $ref: '#/components/schemas/DateTime' }
+        end: { $ref: '#/components/schemas/DateTime' }
+    MatchingResult:
+      type: object
+      required: [slots, participant_ids, complete]
+      properties:
+        slots: { type: array, maxItems: 5, items: { $ref: '#/components/schemas/MatchingSlot' } }
+        participant_ids: { type: array, items: { $ref: '#/components/schemas/UUID' } }
+        complete: { type: boolean, description: false quand le repli RM-03 (N-1 participant·es) a été utilisé }
+
+    InviteLink:
+      type: object
+      required: [token, url, expires_at]
+      properties:
+        token: { type: string, description: 'Aléatoire, au moins 128 bits' }
+        url: { type: string, examples: ['https://intentional.app/i/abc…'] }
+        expires_at: { $ref: '#/components/schemas/DateTime' }
+    LocationShare:
+      type: object
+      required: [id, recipient_ids, started_at, expires_at]
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        recipient_ids: { type: array, items: { $ref: '#/components/schemas/UUID' } }
+        started_at: { $ref: '#/components/schemas/DateTime' }
+        expires_at: { $ref: '#/components/schemas/DateTime' }
+    LocationUpdate:
+      type: object
+      description: Message poussé sur /ws/location
+      required: [share_id, user, distance_m, place_name, ts]
+      properties:
+        share_id: { $ref: '#/components/schemas/UUID' }
+        user: { $ref: '#/components/schemas/PublicUser' }
+        distance_m: { type: integer, multipleOf: 100 }
+        place_name: { type: [string, 'null'] }
+        ts: { $ref: '#/components/schemas/DateTime' }
+    PurchaseVerify:
+      type: object
+      required: [kind, value]
+      properties:
+        kind: { type: string, enum: [store_receipt, physical_code] }
+        value: { type: string }
+    EventItem:
+      type: object
+      required: [id, organizer, title, description, city, place_name, starts_at, ends_at, capacity, is_paid, is_public, image_url, joined]
+      properties:
+        id: { $ref: '#/components/schemas/UUID' }
+        organizer: { $ref: '#/components/schemas/PublicUser' }
+        title: { type: string }
+        description: { type: [string, 'null'] }
+        city: { type: string }
+        place_name: { type: [string, 'null'] }
+        starts_at: { $ref: '#/components/schemas/DateTime' }
+        ends_at: { oneOf: [{ $ref: '#/components/schemas/DateTime' }, { type: 'null' }] }
+        capacity: { type: [integer, 'null'], minimum: 1 }
+        is_paid: { type: boolean, x-status: proposed }
+        is_public: { type: boolean, x-status: proposed }
+        image_url: { type: [string, 'null'] }
+        joined: { type: boolean }

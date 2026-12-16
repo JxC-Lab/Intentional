@@ -1,0 +1,18 @@
+# Relecture demandée automatiquement sur les PR, par dossier.
+# Ajoutez-vous sur les lignes qui vous concernent quand vous rejoignez le projet.
+
+# Par défaut : porteur du projet
+*                       @JxC18
+
+# Backend
+/apps/api/              @ThierryMa237
+
+# Front mobile et maquettes
+/apps/mobile/           @JxC18
+/design/                @JxC18
+
+# Contrat d'API : les deux côtés relisent
+/packages/contract/     @JxC18 @ThierryMa237
+
+# CI
+/.github/               @JxC18 @ThierryMa237
