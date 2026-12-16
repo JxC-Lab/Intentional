@@ -352,6 +352,11 @@ export const fr = {
     deleteAccount: 'Supprimer mon compte',
     deleteConfirm: 'Ton compte sera supprimé et tes données purgées sous 30 jours. Continuer ?',
     logout: 'Se déconnecter',
+    demo: 'Démo',
+    resetDemo: 'Réinitialiser la démo',
+    resetDemoAction: 'Réinitialiser',
+    resetDemoHelp: 'Efface les comptes créés, tes ami·es, tes créneaux et tes réponses sur ce téléphone, puis relance l’app depuis l’intro, comme au premier lancement.',
+    resetDemoConfirm: 'Tout ce que tu as fait dans la démo sera effacé et l’app repartira de l’intro. Continuer ?',
     noHangout: 'Vous n’avez aucun Hangout prévu.',
   },
   claim: {

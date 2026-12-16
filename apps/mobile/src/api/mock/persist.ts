@@ -43,3 +43,11 @@ export function saveDb(key: string, db: Db) {
     // Storage full or disabled: the demo still works, it just starts over at the next launch.
   }
 }
+
+export function clearDb(key: string) {
+  try {
+    globalThis.localStorage?.removeItem(key)
+  } catch {
+    // Nothing stored.
+  }
+}
