@@ -1,7 +1,8 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { Alert, Linking, Platform, Share, Switch, View } from 'react-native'
-import { api } from '@/api'
+import { Linking, Platform, Share, Switch, View } from 'react-native'
+import { api, isMockApi } from '@/api'
+import type { MockApi } from '@/api/mock/MockApi'
 import { useFriends, useMe, useUpdateMe } from '@/api/hooks'
 import type { Circle } from '@/api/types'
 import { PinIcon } from '@/components/icons'
@@ -10,6 +11,7 @@ import { createStyles, Txt, useTheme, useThemeController, type ThemeName } from 
 import { HomeHeader } from '@/features/nav/HomeHeader'
 import { useSession } from '@/features/session/SessionProvider'
 import { strings, t } from '@/i18n'
+import { confirmAction } from '@/lib/confirm'
 
 const CIRCLES: Circle[] = ['intime', 'proche', 'large']
 /** react-native-web colours the "on" thumb separately (not in RN's types). */
@@ -41,11 +43,19 @@ export default function Profile() {
     setExportInfo(t(strings.profile.exported, { size: Math.ceil(json.length / 1024) }))
     await Share.share({ message: json, title: 'intentional-export.json' }).catch(() => {})
   }
-  const deleteAccount = () =>
-    Alert.alert(strings.profile.deleteAccount, strings.profile.deleteConfirm, [
-      { text: strings.common.cancel, style: 'cancel' },
-      { text: strings.profile.deleteAccount, style: 'destructive', onPress: () => void api.deleteMe().then(forget) },
-    ])
+  const deleteAccount = async () => {
+    if (await confirmAction(strings.profile.deleteAccount, strings.profile.deleteConfirm, strings.profile.deleteAccount, strings.common.cancel)) {
+      await api.deleteMe()
+      await forget()
+    }
+  }
+  /** Demo only: every account and answer is erased, and the app starts again at the intro. */
+  const resetDemo = async () => {
+    if (await confirmAction(strings.profile.resetDemo, strings.profile.resetDemoConfirm, strings.profile.resetDemoAction, strings.common.cancel)) {
+      ;(api as MockApi).resetDemo()
+      await forget()
+    }
+  }
 
   return (
     <Screen>
@@ -108,8 +118,18 @@ export default function Profile() {
           <Tap onPress={() => void exportData()}><Txt size={14} color="accent">{strings.profile.exportData}</Txt></Tap>
           {exportInfo ? <Txt size={11} color="textMuted" accessibilityLiveRegion="polite">{exportInfo}</Txt> : null}
           <Tap onPress={() => void signOut()}><Txt size={14} color="accent">{strings.profile.logout}</Txt></Tap>
-          <Tap onPress={deleteAccount}><Txt size={14} weight="600" color="accent">{strings.profile.deleteAccount}</Txt></Tap>
+          <Tap onPress={() => void deleteAccount()}><Txt size={14} weight="600" color="accent">{strings.profile.deleteAccount}</Txt></Tap>
         </Card>
+
+        {isMockApi ? (
+          <>
+            <SectionLabel style={{ marginTop: 22 }}>{strings.profile.demo}</SectionLabel>
+            <Card padding={16} style={{ gap: 12 }}>
+              <Txt size={12} color="textMuted" lineHeight={17}>{strings.profile.resetDemoHelp}</Txt>
+              <Tap onPress={() => void resetDemo()} style={s.outline}><Txt size={13} weight="600" color="accent">{strings.profile.resetDemo}</Txt></Tap>
+            </Card>
+          </>
+        ) : null}
       </Body>
     </Screen>
   )

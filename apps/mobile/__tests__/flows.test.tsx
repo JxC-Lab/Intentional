@@ -1,7 +1,8 @@
 import { act, fireEvent, renderRouter, screen } from 'expo-router/testing-library'
+import { Alert, type AlertButton } from 'react-native'
 import { api } from '@/api'
 import type { MockApi } from '@/api/mock/MockApi'
-import { seed } from '@/api/mock/seed'
+import { freshAccount, seed } from '@/api/mock/seed'
 import { tokenStore } from '@/api/tokenStore'
 import { formatLongDay, strings, t } from '@/i18n'
 import { dayOf, weekStart } from '@/lib/agenda'
@@ -97,4 +98,17 @@ test('Agenda: add a range on a free day, to the quarter hour', async () => {
   expect(screen.getByText(t(strings.agenda.rangeHint, { from: '18:15', to: '21:00', duration: '2 h 45' }))).toBeTruthy()
   fireEvent.press(screen.getByText(strings.agenda.save))
   expect(await screen.findByText(t(strings.agenda.range, { from: '18:15', to: '21:00' }), {}, opts)).toBeTruthy()
+})
+
+test('Profil: « Réinitialiser la démo » erases everything and starts again at the intro', async () => {
+  const alert = jest.spyOn(Alert, 'alert').mockImplementation((_t, _m, buttons?: AlertButton[]) => buttons?.[1]?.onPress?.())
+  await tokenStore.set({ access_token: 'a', refresh_token: 'r' })
+  ;(api as MockApi).db = freshAccount('+33700000042')
+  ;(api as MockApi).db.me.display_name = 'Alex'
+  renderRouter('./src/app', { initialUrl: '/profile' })
+  fireEvent.press(await screen.findByText(strings.profile.resetDemo, {}, opts))
+  expect(await screen.findByText(strings.intro.skip, {}, opts)).toBeTruthy()
+  expect(await tokenStore.get()).toBeNull()
+  expect((api as MockApi).db.me.display_name).toBe('Jordan')
+  alert.mockRestore()
 })

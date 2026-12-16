@@ -4,7 +4,7 @@ import { match, merge, type Interval } from '@/lib/matching'
 import { ApiError, type IntentionalApi } from '../client'
 import { tokenStore } from '../tokenStore'
 import type { Availability, Friend, Hangout, MatchingResult, PublicUser } from '../types'
-import { loadDb, saveDb } from './persist'
+import { clearDb, loadDb, saveDb } from './persist'
 import { DEMO_ACCOUNT_PHONE } from './demo'
 import { freshAccount, seed, type Db } from './seed'
 
@@ -39,6 +39,12 @@ export class MockApi implements IntentionalApi {
     const out = clone(fn())
     this.save()
     return out
+  }
+
+  /** « Réinitialiser la démo »: back to the seed, and nothing kept on the device. */
+  resetDemo() {
+    this.db = seed()
+    if (this.persistKey) clearDb(this.persistKey)
   }
 
   private save() {
