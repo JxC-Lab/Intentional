@@ -4,7 +4,7 @@ Front-end de l'app Intentional (lot MVP du cahier des charges v1.1), réalisé �
 
 - **Stack (§4)** : React Native + Expo SDK 57, TypeScript `strict`, Expo Router, TanStack Query, `react-native-maps`, Montserrat via `@expo-google-fonts`.
 - **Design system** : `src/design-system/theme.ts`, avec les tokens Clair / Tamisé / Sombre. Chaque couple texte/fond est vérifié AA par un test.
-- **Données** : un client typé qui suit le contrat de référence `../../packages/contract/openapi.yaml` (cahier des charges §6, préfixe `/api/v1`, plus les routes proposées par le design). Par défaut, l'app tourne sur une API simulée en mémoire. Le backend FastAPI (`../api`) s'aligne sur ce contrat lot par lot : voir `../../packages/contract/ECARTS.md`.
+- **Données** : un client typé qui suit le contrat de référence `../../packages/contract/openapi.yaml` (cahier des charges §6, préfixe `/api/v1`, plus les routes proposées par le design). Par défaut, l'app tourne sur une API simulée en mémoire. Le backend FastAPI (`../api`) implémente ce contrat : avec `EXPO_PUBLIC_API_MODE=http`, l'app fonctionne de bout en bout (voir `../api/README.md` pour lancer le serveur et ses données de démo).
 
 ## Démarrer
 
@@ -73,7 +73,7 @@ __tests__/          matching (tests §7.3 portés), agenda, contraste AA, règle
 ## Écarts et points à trancher
 
 - **Design v2** : en-tête « intentional » commun, Accueil (À venir + invitations à image), Mes hangouts, Agenda. Le sélecteur crème utilise `segInactive #8A6459` (4,7:1 sur la crème) au lieu de `#C9A99F` (2,0:1) ; la valeur `#8C6A60` proposée par le handoff ne passait pas AA (4,38:1). Calendrier, heures et lieu de la création passent dans des feuilles modales.
-- **Agenda (proposé)** : `GET /me/availability`, `PUT /me/availability`, `GET /friends/availability` (libre/occupé uniquement) et `POST /matching/preview`, fixés dans le contrat. Le client HTTP les appelle ; tant que le backend ne les a pas, le mock suit des disponibilités hebdomadaires lisibles (`src/api/mock/seed.ts`).
+- **Agenda (proposé)** : `GET /me/availability`, `PUT /me/availability`, `GET /friends/availability` (libre/occupé uniquement) et `POST /matching/preview`, fixés dans le contrat. Le client HTTP les appelle et le backend les sert ; en mode mock, l'app suit des disponibilités hebdomadaires lisibles (`src/api/mock/seed.ts`).
 - **Annuler une réponse** : l'Accueil propose « Annuler » après « Indisponible » et envoie `maybe`, faute de route dédiée en v1.
 - **Contrastes** : l'orange des maquettes (`#E8421E`) ne passe pas AA sur fond clair (4,0:1). Le texte et les boutons utilisent `#CB3616`, et `#E8421E` reste réservé au décor. Les gris `#B5B5B5`/`#C8C8C8` sont devenus `#6B6B6B`, et les popovers gris clair sont passés en gris foncé.
 - **Hors API v1** : Chat et Réservations tournent sur le mock uniquement. Le client HTTP renvoie une erreur 501 pour ces routes.

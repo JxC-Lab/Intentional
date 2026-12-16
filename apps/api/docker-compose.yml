@@ -23,6 +23,8 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:secret@db:5432/intentional
       SECRET_KEY: ${SECRET_KEY:-dev-only-cle-locale-a-ne-jamais-utiliser-en-production}
+      OTP_PROVIDER: console
+      OTP_DEV_CODE: "123456"
     depends_on:
       db:
         condition: service_healthy

@@ -22,17 +22,17 @@ design/
 | Je travaille sur… | Commandes |
 |---|---|
 | le front | `cd apps/mobile && npm install && npx expo start` (API simulée par défaut, aucun backend requis) |
-| le backend | `cd apps/api && pip install -r requirements-dev.txt && docker compose up -d db && alembic upgrade head && uvicorn app.main:app --reload` |
+| le backend | `cd apps/api && pip install -r requirements-dev.txt && cp .env.example .env` (renseigner `SECRET_KEY`), puis `docker compose up -d db && alembic upgrade head && uvicorn app.main:app --reload` |
 | les deux ensemble | backend comme ci-dessus, puis dans `apps/mobile/.env.local` : `EXPO_PUBLIC_API_MODE=http` et `EXPO_PUBLIC_API_URL=http://<ip-de-ta-machine>:8000` |
 
-> Le contrat de référence est `packages/contract/openapi.yaml` (celui du front) ; le backend s'aligne dessus lot par lot (`packages/contract/ECARTS.md`). Le mode `http` fonctionnera de bout en bout une fois les lots A à E livrés.
+> Le contrat de référence est `packages/contract/openapi.yaml`. Le backend l'implémente entièrement ; `python apps/api/scripts/seed_dev.py +33612345678` remplit une base locale avec des ami·es, des dispos et des évènements pour tester l'app en mode `http` (code SMS de développement : `123456`).
 
 ## Qui fait quoi
 
 | Dossier | Relecture | CI |
 |---|---|---|
 | `apps/mobile`, `design` | front | `.github/workflows/mobile.yml` (lint, typecheck, Jest) |
-| `apps/api` | backend | `.github/workflows/api.yml` (pytest) |
+| `apps/api` | backend | `.github/workflows/api.yml` (pytest, migrations sur PostgreSQL) |
 | `packages/contract` | front **et** backend | `.github/workflows/contract.yml` (contrat valide, spec du backend à jour, front dans le contrat, avancement du backend) |
 
 Les relecteurs sont attribués automatiquement par `.github/CODEOWNERS`. Les règles de travail (branches, PR, contrat) sont dans [CONTRIBUTING.md](./CONTRIBUTING.md).

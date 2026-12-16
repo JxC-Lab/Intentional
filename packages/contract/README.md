@@ -2,13 +2,13 @@
 
 Ce dossier est la frontière entre `apps/api` (backend) et `apps/mobile` (front). Toute modification d'API passe par lui, dans la même PR que le code qui la change, pour que les deux côtés voient l'impact avant de fusionner.
 
-**Décision du 3 décembre 2026 : le contrat de référence est celui du front.** C'est le backend qui s'aligne sur lui (plan dans [`ECARTS.md`](./ECARTS.md)).
+**Décision du 3 décembre 2026 : le contrat de référence est celui du front.** Le backend s'est aligné dessus le même jour ([`ECARTS.md`](./ECARTS.md)) et ses tests valident chaque réponse contre `openapi.yaml`.
 
 | Fichier | Contenu | Qui le modifie |
 |---|---|---|
 | `openapi.yaml` | **Contrat de référence** : routes du cahier des charges §6 sous `/api/v1`, plus les routes proposées par le design (`x-status: proposed`). | Écrit à la main, relu par le front **et** le backend |
 | `openapi.backend.json` | Ce que le backend expose réellement, **généré** depuis `apps/api`. | Personne à la main : `python apps/api/scripts/export_openapi.py` |
-| `ECARTS.md` | Plan d'alignement du backend, lot par lot, et écarts relevés au départ. | Celui ou celle qui livre un lot coche sa case |
+| `ECARTS.md` | Plan d'alignement du backend (livré) et écarts relevés au départ. | — |
 | `scripts/compare.py` | Compare le contrat au backend et au front. | — |
 
 ## Règles
@@ -30,4 +30,4 @@ Pas besoin de base de données : la spec du backend est calculée à partir des 
 
 ## Étape suivante
 
-Une fois les lots L1 et L2 livrés, les types TypeScript du front pourront être générés depuis `openapi.yaml` (par exemple avec `openapi-typescript`) au lieu d'être écrits à la main dans `apps/mobile/src/api/types.ts`, et `compare.py` pourra devenir bloquant pour les routes déjà livrées.
+Les types TypeScript du front pourront être générés depuis `openapi.yaml` (par exemple avec `openapi-typescript`) au lieu d'être écrits à la main dans `apps/mobile/src/api/types.ts`.

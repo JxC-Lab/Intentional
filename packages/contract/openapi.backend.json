@@ -1,7 +1,26 @@
 {
   "components": {
     "schemas": {
-      "AvailabilityCreate": {
+      "AvailabilitiesPut": {
+        "additionalProperties": false,
+        "properties": {
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/AvailabilityIn"
+            },
+            "maxItems": 500,
+            "title": "Slots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slots"
+        ],
+        "title": "AvailabilitiesPut",
+        "type": "object"
+      },
+      "AvailabilityIn": {
+        "additionalProperties": false,
         "properties": {
           "slot_end": {
             "format": "date-time",
@@ -18,7 +37,345 @@
           "slot_start",
           "slot_end"
         ],
-        "title": "AvailabilityCreate",
+        "title": "AvailabilityIn",
+        "type": "object"
+      },
+      "AvailabilityOut": {
+        "properties": {
+          "slot_end": {
+            "title": "Slot End",
+            "type": "string"
+          },
+          "slot_start": {
+            "title": "Slot Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slot_start",
+          "slot_end"
+        ],
+        "title": "AvailabilityOut",
+        "type": "object"
+      },
+      "ContactMatch": {
+        "properties": {
+          "phone_hash": {
+            "title": "Phone Hash",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/PublicUser"
+          }
+        },
+        "required": [
+          "phone_hash",
+          "user"
+        ],
+        "title": "ContactMatch",
+        "type": "object"
+      },
+      "ContactMatchBody": {
+        "additionalProperties": false,
+        "properties": {
+          "phone_hashes": {
+            "items": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "maxItems": 2000,
+            "title": "Phone Hashes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "phone_hashes"
+        ],
+        "title": "ContactMatchBody",
+        "type": "object"
+      },
+      "DeviceIn": {
+        "additionalProperties": false,
+        "properties": {
+          "platform": {
+            "enum": [
+              "ios",
+              "android"
+            ],
+            "title": "Platform",
+            "type": "string"
+          },
+          "token": {
+            "maxLength": 4096,
+            "minLength": 10,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "platform"
+        ],
+        "title": "DeviceIn",
+        "type": "object"
+      },
+      "EventItem": {
+        "properties": {
+          "capacity": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Capacity"
+          },
+          "city": {
+            "title": "City",
+            "type": "string"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
+          "is_paid": {
+            "title": "Is Paid",
+            "type": "boolean"
+          },
+          "is_public": {
+            "title": "Is Public",
+            "type": "boolean"
+          },
+          "joined": {
+            "title": "Joined",
+            "type": "boolean"
+          },
+          "organizer": {
+            "$ref": "#/components/schemas/PublicUser"
+          },
+          "place_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Name"
+          },
+          "starts_at": {
+            "title": "Starts At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "organizer",
+          "title",
+          "description",
+          "city",
+          "place_name",
+          "starts_at",
+          "ends_at",
+          "capacity",
+          "is_paid",
+          "is_public",
+          "image_url",
+          "joined"
+        ],
+        "title": "EventItem",
+        "type": "object"
+      },
+      "Friend": {
+        "properties": {
+          "avatar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url"
+          },
+          "circle": {
+            "enum": [
+              "intime",
+              "proche",
+              "large"
+            ],
+            "title": "Circle",
+            "type": "string"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "accepted",
+              "blocked"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "display_name",
+          "avatar_url",
+          "status",
+          "circle",
+          "note"
+        ],
+        "title": "Friend",
+        "type": "object"
+      },
+      "FriendRequestCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "circle": {
+            "anyOf": [
+              {
+                "enum": [
+                  "intime",
+                  "proche",
+                  "large"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Circle"
+          },
+          "user_id": {
+            "format": "uuid",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "title": "FriendRequestCreate",
+        "type": "object"
+      },
+      "FriendRequestPatch": {
+        "additionalProperties": false,
+        "properties": {
+          "circle": {
+            "anyOf": [
+              {
+                "enum": [
+                  "intime",
+                  "proche",
+                  "large"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Circle"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "enum": [
+                  "accepted",
+                  "declined",
+                  "blocked"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Status"
+          }
+        },
+        "title": "FriendRequestPatch",
+        "type": "object"
+      },
+      "GeoPoint": {
+        "properties": {
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lng": {
+            "title": "Lng",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lat",
+          "lng"
+        ],
+        "title": "GeoPoint",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -34,12 +391,51 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
-      "HangoutCreate": {
+      "Hangout": {
         "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "confirmed_end": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed End"
+          },
+          "confirmed_start": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmed Start"
+          },
+          "created_at": {
+            "title": "Created At",
+            "type": "string"
+          },
+          "creator": {
+            "$ref": "#/components/schemas/PublicUser"
+          },
           "description": {
             "anyOf": [
               {
-                "maxLength": 2000,
                 "type": "string"
               },
               {
@@ -48,44 +444,18 @@
             ],
             "title": "Description"
           },
-          "end_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "End At"
+          "duration_min": {
+            "title": "Duration Min",
+            "type": "integer"
           },
-          "hangout_type": {
-            "anyOf": [
-              {
-                "enum": [
-                  "Diner",
-                  "Café",
-                  "Cinéma",
-                  "Sport",
-                  "Journaling",
-                  "Administratif",
-                  "Co-working",
-                  "Sunday Brunch"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hangout Type"
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
           },
           "image_url": {
             "anyOf": [
               {
-                "maxLength": 500,
-                "pattern": "^https?://",
                 "type": "string"
               },
               {
@@ -94,15 +464,131 @@
             ],
             "title": "Image Url"
           },
-          "invitee_phones": {
+          "kind": {
+            "enum": [
+              "in_person",
+              "video",
+              "spontaneous"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "participants": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/Participant"
             },
-            "maxItems": 20,
-            "title": "Invitee Phones",
+            "title": "Participants",
             "type": "array"
           },
-          "message": {
+          "place_geo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GeoPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "place_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Name"
+          },
+          "search_from": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search From"
+          },
+          "search_to": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Search To"
+          },
+          "status": {
+            "enum": [
+              "draft",
+              "pending",
+              "confirmed",
+              "cancelled",
+              "done"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "video_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Video Url"
+          }
+        },
+        "required": [
+          "id",
+          "creator",
+          "title",
+          "category",
+          "kind",
+          "status",
+          "duration_min",
+          "search_from",
+          "search_to",
+          "confirmed_start",
+          "confirmed_end",
+          "place_name",
+          "place_geo",
+          "video_url",
+          "description",
+          "image_url",
+          "participants",
+          "created_at"
+        ],
+        "title": "Hangout",
+        "type": "object"
+      },
+      "HangoutCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category"
+          },
+          "description": {
             "anyOf": [
               {
                 "maxLength": 280,
@@ -112,31 +598,32 @@
                 "type": "null"
               }
             ],
-            "title": "Message"
+            "title": "Description"
           },
-          "mode": {
-            "default": "planned",
+          "duration_min": {
+            "maximum": 1440.0,
+            "minimum": 15.0,
+            "title": "Duration Min",
+            "type": "integer"
+          },
+          "invitee_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Invitee Ids",
+            "type": "array"
+          },
+          "kind": {
+            "default": "in_person",
             "enum": [
-              "planned",
+              "in_person",
+              "video",
               "spontaneous"
             ],
-            "title": "Mode",
+            "title": "Kind",
             "type": "string"
-          },
-          "place_kind": {
-            "anyOf": [
-              {
-                "enum": [
-                  "reservation",
-                  "free"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Place Kind"
           },
           "place_name": {
             "anyOf": [
@@ -150,17 +637,15 @@
             ],
             "title": "Place Name"
           },
-          "start_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Start At"
+          "search_from": {
+            "format": "date-time",
+            "title": "Search From",
+            "type": "string"
+          },
+          "search_to": {
+            "format": "date-time",
+            "title": "Search To",
+            "type": "string"
           },
           "title": {
             "maxLength": 200,
@@ -170,36 +655,34 @@
           }
         },
         "required": [
-          "title"
+          "title",
+          "duration_min",
+          "search_from",
+          "search_to",
+          "invitee_ids"
         ],
         "title": "HangoutCreate",
         "type": "object"
       },
-      "HangoutCreated": {
+      "HangoutPatch": {
+        "additionalProperties": false,
         "properties": {
-          "confirmed_slot": {
+          "category": {
             "anyOf": [
               {
-                "format": "date-time",
+                "maxLength": 40,
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Confirmed Slot"
-          },
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "creator": {
-            "$ref": "#/components/schemas/UserBrief"
+            "title": "Category"
           },
           "description": {
             "anyOf": [
               {
+                "maxLength": 280,
                 "type": "string"
               },
               {
@@ -208,15 +691,32 @@
             ],
             "title": "Description"
           },
-          "direction": {
-            "enum": [
-              "sent",
-              "received"
+          "duration_min": {
+            "anyOf": [
+              {
+                "maximum": 1440.0,
+                "minimum": 15.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Direction",
-            "type": "string"
+            "title": "Duration Min"
           },
-          "end_at": {
+          "place_name": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Place Name"
+          },
+          "search_from": {
             "anyOf": [
               {
                 "format": "date-time",
@@ -226,165 +726,196 @@
                 "type": "null"
               }
             ],
-            "title": "End At"
+            "title": "Search From"
           },
-          "hangout_type": {
+          "search_to": {
             "anyOf": [
               {
+                "format": "date-time",
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Hangout Type"
+            "title": "Search To"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "HangoutPatch",
+        "type": "object"
+      },
+      "InviteClaim": {
+        "additionalProperties": false,
+        "properties": {
+          "token": {
+            "maxLength": 64,
+            "minLength": 8,
+            "title": "Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "InviteClaim",
+        "type": "object"
+      },
+      "InviteCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "title": "InviteCreate",
+        "type": "object"
+      },
+      "InviteLinkOut": {
+        "properties": {
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
+          },
+          "token": {
+            "title": "Token",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token",
+          "url",
+          "expires_at"
+        ],
+        "title": "InviteLinkOut",
+        "type": "object"
+      },
+      "LocationShareOut": {
+        "properties": {
+          "expires_at": {
+            "title": "Expires At",
+            "type": "string"
           },
           "id": {
             "format": "uuid",
             "title": "Id",
             "type": "string"
           },
-          "image_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Image Url"
-          },
-          "invitees_status": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Invitees Status"
-          },
-          "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Message"
-          },
-          "mode": {
-            "title": "Mode",
-            "type": "string"
-          },
-          "my_status": {
-            "title": "My Status",
-            "type": "string"
-          },
-          "not_registered": {
-            "default": [],
+          "recipient_ids": {
             "items": {
+              "format": "uuid",
               "type": "string"
             },
-            "title": "Not Registered",
+            "title": "Recipient Ids",
             "type": "array"
           },
-          "participant_count": {
-            "title": "Participant Count",
-            "type": "integer"
-          },
-          "participants": {
-            "items": {
-              "$ref": "#/components/schemas/ParticipantOut"
-            },
-            "title": "Participants",
-            "type": "array"
-          },
-          "place_kind": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Place Kind"
-          },
-          "place_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Place Name"
-          },
-          "start_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Start At"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
+          "started_at": {
+            "title": "Started At",
             "type": "string"
           }
         },
         "required": [
           "id",
-          "title",
-          "status",
-          "mode",
-          "created_at",
-          "creator",
-          "participants",
-          "participant_count",
-          "direction",
-          "my_status"
+          "recipient_ids",
+          "started_at",
+          "expires_at"
         ],
-        "title": "HangoutCreated",
+        "title": "LocationShareOut",
         "type": "object"
       },
-      "HangoutOut": {
+      "MatchingPreview": {
+        "additionalProperties": false,
         "properties": {
-          "confirmed_slot": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Confirmed Slot"
+          "duration_min": {
+            "maximum": 1440.0,
+            "minimum": 15.0,
+            "title": "Duration Min",
+            "type": "integer"
           },
-          "created_at": {
+          "invitee_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 15,
+            "title": "Invitee Ids",
+            "type": "array"
+          },
+          "search_from": {
             "format": "date-time",
-            "title": "Created At",
+            "title": "Search From",
             "type": "string"
           },
-          "creator": {
-            "$ref": "#/components/schemas/UserBrief"
+          "search_to": {
+            "format": "date-time",
+            "title": "Search To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "invitee_ids",
+          "search_from",
+          "search_to",
+          "duration_min"
+        ],
+        "title": "MatchingPreview",
+        "type": "object"
+      },
+      "MatchingResult": {
+        "properties": {
+          "complete": {
+            "title": "Complete",
+            "type": "boolean"
           },
-          "description": {
+          "participant_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "title": "Participant Ids",
+            "type": "array"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/SlotOut"
+            },
+            "title": "Slots",
+            "type": "array"
+          }
+        },
+        "required": [
+          "slots",
+          "participant_ids",
+          "complete"
+        ],
+        "title": "MatchingResult",
+        "type": "object"
+      },
+      "Me": {
+        "properties": {
+          "avatar_url": {
             "anyOf": [
               {
                 "type": "string"
@@ -393,191 +924,174 @@
                 "type": "null"
               }
             ],
-            "title": "Description"
+            "title": "Avatar Url"
           },
-          "direction": {
-            "enum": [
-              "sent",
-              "received"
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Direction",
+            "title": "City"
+          },
+          "display_name": {
+            "title": "Display Name",
             "type": "string"
           },
-          "end_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "End At"
-          },
-          "hangout_type": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Hangout Type"
+          "ensemble_unlocked": {
+            "title": "Ensemble Unlocked",
+            "type": "boolean"
           },
           "id": {
             "format": "uuid",
             "title": "Id",
             "type": "string"
           },
-          "image_url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Image Url"
+          "is_private": {
+            "title": "Is Private",
+            "type": "boolean"
           },
-          "invitees_status": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Invitees Status"
-          },
-          "message": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Message"
-          },
-          "mode": {
-            "title": "Mode",
+          "phone_e164": {
+            "title": "Phone E164",
             "type": "string"
           },
-          "my_status": {
-            "title": "My Status",
-            "type": "string"
-          },
-          "participant_count": {
-            "title": "Participant Count",
-            "type": "integer"
-          },
-          "participants": {
-            "items": {
-              "$ref": "#/components/schemas/ParticipantOut"
-            },
-            "title": "Participants",
-            "type": "array"
-          },
-          "place_kind": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+          "theme": {
+            "enum": [
+              "light",
+              "dim",
+              "dark"
             ],
-            "title": "Place Kind"
-          },
-          "place_name": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Place Name"
-          },
-          "start_at": {
-            "anyOf": [
-              {
-                "format": "date-time",
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Start At"
-          },
-          "status": {
-            "title": "Status",
-            "type": "string"
-          },
-          "title": {
-            "title": "Title",
+            "title": "Theme",
             "type": "string"
           }
         },
         "required": [
           "id",
-          "title",
-          "status",
-          "mode",
-          "created_at",
-          "creator",
-          "participants",
-          "participant_count",
-          "direction",
-          "my_status"
+          "display_name",
+          "avatar_url",
+          "phone_e164",
+          "city",
+          "theme",
+          "is_private",
+          "ensemble_unlocked"
         ],
-        "title": "HangoutOut",
+        "title": "Me",
         "type": "object"
       },
-      "InvitationResponse": {
+      "MePatch": {
+        "additionalProperties": false,
         "properties": {
-          "response": {
-            "enum": [
-              "accepted",
-              "declined"
+          "city": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
             ],
-            "title": "Response",
+            "title": "City"
+          },
+          "display_name": {
+            "anyOf": [
+              {
+                "maxLength": 100,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Display Name"
+          },
+          "is_private": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Private"
+          },
+          "theme": {
+            "anyOf": [
+              {
+                "enum": [
+                  "light",
+                  "dim",
+                  "dark"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Theme"
+          }
+        },
+        "title": "MePatch",
+        "type": "object"
+      },
+      "OtpRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "phone_e164": {
+            "pattern": "^\\+[1-9][0-9]{7,14}$",
+            "title": "Phone E164",
             "type": "string"
           }
         },
         "required": [
-          "response"
+          "phone_e164"
         ],
-        "title": "InvitationResponse",
+        "title": "OtpRequest",
         "type": "object"
       },
-      "ParticipantAdd": {
+      "OtpVerify": {
+        "additionalProperties": false,
         "properties": {
-          "phone": {
-            "pattern": "^\\+?[0-9]{8,15}$",
-            "title": "Phone",
+          "code": {
+            "pattern": "^[0-9]{6}$",
+            "title": "Code",
+            "type": "string"
+          },
+          "phone_e164": {
+            "pattern": "^\\+[1-9][0-9]{7,14}$",
+            "title": "Phone E164",
             "type": "string"
           }
         },
         "required": [
-          "phone"
+          "phone_e164",
+          "code"
         ],
-        "title": "ParticipantAdd",
+        "title": "OtpVerify",
         "type": "object"
       },
-      "ParticipantOut": {
+      "Participant": {
         "properties": {
+          "invite_label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Invite Label"
+          },
           "responded_at": {
             "anyOf": [
               {
-                "format": "date-time",
                 "type": "string"
               },
               {
@@ -587,131 +1101,208 @@
             "title": "Responded At"
           },
           "status": {
+            "enum": [
+              "invited",
+              "accepted",
+              "declined",
+              "maybe"
+            ],
             "title": "Status",
             "type": "string"
           },
           "user": {
-            "$ref": "#/components/schemas/UserBrief"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicUser"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
           "user",
-          "status"
+          "invite_label",
+          "status",
+          "responded_at"
         ],
-        "title": "ParticipantOut",
+        "title": "Participant",
         "type": "object"
       },
-      "Token": {
+      "PublicUser": {
+        "properties": {
+          "avatar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url"
+          },
+          "display_name": {
+            "title": "Display Name",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "title": "Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "display_name",
+          "avatar_url"
+        ],
+        "title": "PublicUser",
+        "type": "object"
+      },
+      "PurchaseVerify": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "store_receipt",
+              "physical_code"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "value": {
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "PurchaseVerify",
+        "type": "object"
+      },
+      "RefreshBody": {
+        "additionalProperties": false,
+        "properties": {
+          "refresh_token": {
+            "maxLength": 200,
+            "minLength": 10,
+            "title": "Refresh Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refresh_token"
+        ],
+        "title": "RefreshBody",
+        "type": "object"
+      },
+      "Respond": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "accepted",
+              "declined",
+              "maybe"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "Respond",
+        "type": "object"
+      },
+      "ShareCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "duration_min": {
+            "maximum": 240.0,
+            "minimum": 15.0,
+            "title": "Duration Min",
+            "type": "integer"
+          },
+          "recipient_ids": {
+            "items": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "maxItems": 15,
+            "minItems": 1,
+            "title": "Recipient Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "recipient_ids",
+          "duration_min"
+        ],
+        "title": "ShareCreate",
+        "type": "object"
+      },
+      "Slot": {
+        "additionalProperties": false,
+        "properties": {
+          "end": {
+            "format": "date-time",
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "format": "date-time",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "Slot",
+        "type": "object"
+      },
+      "SlotOut": {
+        "properties": {
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "title": "SlotOut",
+        "type": "object"
+      },
+      "Tokens": {
         "properties": {
           "access_token": {
             "title": "Access Token",
             "type": "string"
           },
-          "token_type": {
-            "default": "bearer",
-            "title": "Token Type",
+          "refresh_token": {
+            "title": "Refresh Token",
             "type": "string"
           }
         },
         "required": [
-          "access_token"
+          "access_token",
+          "refresh_token"
         ],
-        "title": "Token",
-        "type": "object"
-      },
-      "UserBrief": {
-        "properties": {
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name"
-        ],
-        "title": "UserBrief",
-        "type": "object"
-      },
-      "UserCreate": {
-        "properties": {
-          "name": {
-            "maxLength": 100,
-            "minLength": 1,
-            "title": "Name",
-            "type": "string"
-          },
-          "password": {
-            "maxLength": 128,
-            "minLength": 8,
-            "title": "Password",
-            "type": "string"
-          },
-          "phone": {
-            "pattern": "^\\+?[0-9]{8,15}$",
-            "title": "Phone",
-            "type": "string"
-          }
-        },
-        "required": [
-          "name",
-          "phone",
-          "password"
-        ],
-        "title": "UserCreate",
-        "type": "object"
-      },
-      "UserLogin": {
-        "properties": {
-          "password": {
-            "title": "Password",
-            "type": "string"
-          },
-          "phone": {
-            "title": "Phone",
-            "type": "string"
-          }
-        },
-        "required": [
-          "phone",
-          "password"
-        ],
-        "title": "UserLogin",
-        "type": "object"
-      },
-      "UserOut": {
-        "properties": {
-          "created_at": {
-            "format": "date-time",
-            "title": "Created At",
-            "type": "string"
-          },
-          "id": {
-            "format": "uuid",
-            "title": "Id",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "phone": {
-            "title": "Phone",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "name",
-          "phone",
-          "created_at"
-        ],
-        "title": "UserOut",
+        "title": "Tokens",
         "type": "object"
       },
       "ValidationError": {
@@ -753,6 +1344,36 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "WeekAvailability": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "format": "date-time",
+            "title": "From",
+            "type": "string"
+          },
+          "slots": {
+            "items": {
+              "$ref": "#/components/schemas/AvailabilityIn"
+            },
+            "maxItems": 500,
+            "title": "Slots",
+            "type": "array"
+          },
+          "to": {
+            "format": "date-time",
+            "title": "To",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "to",
+          "slots"
+        ],
+        "title": "WeekAvailability",
+        "type": "object"
       }
     },
     "securitySchemes": {
@@ -765,60 +1386,191 @@
   },
   "info": {
     "title": "Intentional API",
-    "version": "0.2.0"
+    "version": "1.0.0"
   },
   "openapi": "3.1.0",
   "paths": {
-    "/hangouts/": {
-      "get": {
-        "description": "Écran « Mes hangouts ». Pour un hangout reçu, `status` filtre sur MA réponse ;\npour un hangout envoyé, sur la réponse agrégée des invité·es (`invitees_status`).",
-        "operationId": "list_hangouts_hangouts__get",
-        "parameters": [
-          {
-            "description": "Onglets Reçu / Envoyé",
-            "in": "query",
-            "name": "direction",
-            "required": false,
-            "schema": {
-              "default": "all",
-              "description": "Onglets Reçu / Envoyé",
-              "enum": [
-                "all",
-                "received",
-                "sent"
-              ],
-              "title": "Direction",
-              "type": "string"
+    "/api/v1/auth/logout": {
+      "post": {
+        "operationId": "logout_api_v1_auth_logout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshBody"
+              }
             }
           },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
           {
-            "description": "Filtre Tous / Accepté / Refusé (+ en attente)",
-            "in": "query",
-            "name": "status",
-            "required": false,
-            "schema": {
-              "default": "all",
-              "description": "Filtre Tous / Accepté / Refusé (+ en attente)",
-              "enum": [
-                "all",
-                "pending",
-                "accepted",
-                "declined"
-              ],
-              "title": "Status",
-              "type": "string"
-            }
+            "HTTPBearer": []
           }
         ],
+        "summary": "Logout",
+        "tags": [
+          "L1 — comptes et ami·es"
+        ]
+      }
+    },
+    "/api/v1/auth/otp/request": {
+      "post": {
+        "description": "Envoie un code par SMS. Limité par numéro, par adresse IP et par préfixe pays (anti-pumping).",
+        "operationId": "request_otp_api_v1_auth_otp_request_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Request Otp",
+        "tags": [
+          "L1 — comptes et ami·es"
+        ]
+      }
+    },
+    "/api/v1/auth/otp/verify": {
+      "post": {
+        "description": "Vérifie le code. Crée le compte au premier passage ; réactive un compte supprimé depuis\nmoins de 30 jours (avant sa purge).",
+        "operationId": "verify_otp_api_v1_auth_otp_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OtpVerify"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tokens"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Otp",
+        "tags": [
+          "L1 — comptes et ami·es"
+        ]
+      }
+    },
+    "/api/v1/auth/refresh": {
+      "post": {
+        "description": "Rotation : l'ancien refresh token est révoqué, un nouveau couple est renvoyé.",
+        "operationId": "refresh_api_v1_auth_refresh_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RefreshBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tokens"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Refresh",
+        "tags": [
+          "L1 — comptes et ami·es"
+        ]
+      }
+    },
+    "/api/v1/contacts/match": {
+      "post": {
+        "description": "Reçoit des hashes de numéros (SHA-256 salé, E.164) et renvoie les inscrit·es correspondant·es.\nLes hashes reçus ne sont ni journalisés ni conservés.",
+        "operationId": "match_contacts_api_v1_contacts_match_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactMatchBody"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/HangoutOut"
+                    "$ref": "#/components/schemas/ContactMatch"
                   },
-                  "title": "Response List Hangouts Hangouts  Get",
+                  "title": "Response Match Contacts Api V1 Contacts Match Post",
                   "type": "array"
                 }
               }
@@ -838,17 +1590,476 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Match Contacts",
+        "tags": [
+          "L1 — comptes et ami·es"
+        ]
+      }
+    },
+    "/api/v1/devices": {
+      "post": {
+        "description": "Enregistre (ou réattribue) un jeton push. Un même téléphone ne notifie qu'un compte.",
+        "operationId": "register_device_api_v1_devices_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DeviceIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Register Device",
+        "tags": [
+          "L5 — notifications"
+        ]
+      }
+    },
+    "/api/v1/events": {
+      "get": {
+        "description": "Évènements publics dans un rayon (mètres), à partir de `from` (maintenant par défaut), par date.",
+        "operationId": "list_events_api_v1_events_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "lat",
+            "required": true,
+            "schema": {
+              "maximum": 90,
+              "minimum": -90,
+              "title": "Lat",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "lng",
+            "required": true,
+            "schema": {
+              "maximum": 180,
+              "minimum": -180,
+              "title": "Lng",
+              "type": "number"
+            }
+          },
+          {
+            "in": "query",
+            "name": "radius",
+            "required": true,
+            "schema": {
+              "maximum": 100000,
+              "minimum": 1,
+              "title": "Radius",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date-time",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "From"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/EventItem"
+                  },
+                  "title": "Response List Events Api V1 Events Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Events",
+        "tags": [
+          "L7 — évènements"
+        ]
+      }
+    },
+    "/api/v1/events/{event_id}/join": {
+      "post": {
+        "description": "Rejoindre ; un second appel me désinscrit (comme dans les maquettes). 409 si complet.",
+        "operationId": "join_event_api_v1_events__event_id__join_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "event_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Event Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventItem"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Join Event",
+        "tags": [
+          "L7 — évènements"
+        ]
+      }
+    },
+    "/api/v1/friends": {
+      "get": {
+        "description": "Ami·es accepté·es, demandes envoyées (`pending`), demandes reçues (`pending`, cercle `large`\npar défaut) et personnes bloquées. Les comptes supprimés n'apparaissent pas.",
+        "operationId": "list_friends_api_v1_friends_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Friend"
+                  },
+                  "title": "Response List Friends Api V1 Friends Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "List Friends",
+        "tags": [
+          "L1 — comptes et ami·es"
+        ]
+      }
+    },
+    "/api/v1/friends/availability": {
+      "get": {
+        "description": "Libre / occupé uniquement, et uniquement pour des ami·es accepté·es : les autres\nidentifiants sont ignorés.",
+        "operationId": "get_friends_availability_api_v1_friends_availability_get",
+        "parameters": [
+          {
+            "description": "Identifiants séparés par des virgules (15 au plus)",
+            "in": "query",
+            "name": "ids",
+            "required": true,
+            "schema": {
+              "description": "Identifiants séparés par des virgules (15 au plus)",
+              "title": "Ids",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": {
+                    "items": {
+                      "$ref": "#/components/schemas/AvailabilityOut"
+                    },
+                    "type": "array"
+                  },
+                  "propertyNames": {
+                    "format": "uuid"
+                  },
+                  "title": "Response Get Friends Availability Api V1 Friends Availability Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Friends Availability",
+        "tags": [
+          "Agenda (proposé)"
+        ]
+      }
+    },
+    "/api/v1/friends/requests": {
+      "post": {
+        "description": "Demande d'ami·e. Si l'autre personne m'avait déjà fait une demande, on devient ami·es.",
+        "operationId": "request_friend_api_v1_friends_requests_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FriendRequestCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Friend"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Request Friend",
+        "tags": [
+          "L1 — comptes et ami·es"
+        ]
+      }
+    },
+    "/api/v1/friends/requests/{user_id}": {
+      "patch": {
+        "description": "`{user_id}` est l'identifiant de l'autre personne.\n\n- `accepted` / `declined` : répondre à sa demande ;\n- `blocked` : la bloquer (sa demande ou notre amitié disparaît, elle ne peut plus en refaire) ;\n- `circle` seul : ranger un·e ami·e dans un autre cercle (vu de mon côté uniquement).",
+        "operationId": "answer_request_api_v1_friends_requests__user_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "User Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FriendRequestPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Friend"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Answer Request",
+        "tags": [
+          "L1 — comptes et ami·es"
+        ]
+      }
+    },
+    "/api/v1/hangouts": {
+      "get": {
+        "description": "Les hangouts que j'ai créés ou auxquels je suis invité·e, du plus récent au plus ancien.\n`status=upcoming` : ni annulés ni terminés.",
+        "operationId": "list_hangouts_api_v1_hangouts_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "const": "upcoming",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Hangout"
+                  },
+                  "title": "Response List Hangouts Api V1 Hangouts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
           }
         ],
         "summary": "List Hangouts",
         "tags": [
-          "hangouts"
+          "L2 — hangouts et matching"
         ]
       },
       "post": {
-        "description": "Écran « Nouveau hangout ». Les invité·es peuvent être ajouté·es dès la création\nvia `invitee_phones` ; les numéros sans compte sont renvoyés dans `not_registered`.",
-        "operationId": "create_hangout_hangouts__post",
+        "description": "Crée un hangout et invite des ami·es (15 au plus, RM-02).",
+        "operationId": "create_hangout_api_v1_hangouts_post",
         "requestBody": {
           "content": {
             "application/json": {
@@ -864,7 +2075,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HangoutCreated"
+                  "$ref": "#/components/schemas/Hangout"
                 }
               }
             },
@@ -883,19 +2094,57 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Create Hangout",
         "tags": [
-          "hangouts"
+          "L2 — hangouts et matching"
         ]
       }
     },
-    "/hangouts/{hangout_id}": {
+    "/api/v1/hangouts/{hangout_id}": {
+      "delete": {
+        "operationId": "cancel_hangout_api_v1_hangouts__hangout_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "hangout_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Hangout Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Cancel Hangout",
+        "tags": [
+          "L2 — hangouts et matching"
+        ]
+      },
       "get": {
-        "description": "Écran « Détail hangout ».",
-        "operationId": "get_hangout_hangouts__hangout_id__get",
+        "operationId": "get_hangout_api_v1_hangouts__hangout_id__get",
         "parameters": [
           {
             "in": "path",
@@ -913,7 +2162,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HangoutOut"
+                  "$ref": "#/components/schemas/Hangout"
                 }
               }
             },
@@ -932,19 +2181,16 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
         "summary": "Get Hangout",
         "tags": [
-          "hangouts"
+          "L2 — hangouts et matching"
         ]
-      }
-    },
-    "/hangouts/{hangout_id}/availabilities": {
-      "post": {
-        "description": "Il faut avoir accepté l'invitation pour donner ses disponibilités.",
-        "operationId": "add_availability_hangouts__hangout_id__availabilities_post",
+      },
+      "patch": {
+        "operationId": "patch_hangout_api_v1_hangouts__hangout_id__patch",
         "parameters": [
           {
             "in": "path",
@@ -961,7 +2207,176 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/AvailabilityCreate"
+                "$ref": "#/components/schemas/HangoutPatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hangout"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Hangout",
+        "tags": [
+          "L2 — hangouts et matching"
+        ]
+      }
+    },
+    "/api/v1/hangouts/{hangout_id}/availabilities": {
+      "put": {
+        "description": "Remplace mes disponibilités pour ce hangout. Sans disponibilités propres au hangout, le\nmatching utilise mes disponibilités générales (Agenda).",
+        "operationId": "put_availabilities_api_v1_hangouts__hangout_id__availabilities_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "hangout_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Hangout Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvailabilitiesPut"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put Availabilities",
+        "tags": [
+          "L2 — hangouts et matching"
+        ]
+      }
+    },
+    "/api/v1/hangouts/{hangout_id}/confirm": {
+      "post": {
+        "operationId": "confirm_api_v1_hangouts__hangout_id__confirm_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "hangout_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Hangout Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Slot"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hangout"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Confirm",
+        "tags": [
+          "L2 — hangouts et matching"
+        ]
+      }
+    },
+    "/api/v1/hangouts/{hangout_id}/invites": {
+      "post": {
+        "description": "Ajoute une personne sans compte (affichée par son prénom, jamais par son numéro) et renvoie\nle lien à lui envoyer par SMS depuis le téléphone (partage natif).",
+        "operationId": "create_invite_api_v1_hangouts__hangout_id__invites_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "hangout_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Hangout Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteCreate"
               }
             }
           },
@@ -971,7 +2386,9 @@
           "201": {
             "content": {
               "application/json": {
-                "schema": {}
+                "schema": {
+                  "$ref": "#/components/schemas/InviteLinkOut"
+                }
               }
             },
             "description": "Successful Response"
@@ -989,18 +2406,18 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
-        "summary": "Add Availability",
+        "summary": "Create Invite",
         "tags": [
-          "hangouts"
+          "L3 — invitations"
         ]
       }
     },
-    "/hangouts/{hangout_id}/cancel": {
-      "post": {
-        "operationId": "cancel_hangout_hangouts__hangout_id__cancel_post",
+    "/api/v1/hangouts/{hangout_id}/matching": {
+      "get": {
+        "operationId": "get_matching_api_v1_hangouts__hangout_id__matching_get",
         "parameters": [
           {
             "in": "path",
@@ -1018,7 +2435,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HangoutOut"
+                  "$ref": "#/components/schemas/MatchingResult"
                 }
               }
             },
@@ -1037,19 +2454,19 @@
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
-        "summary": "Cancel Hangout",
+        "summary": "Get Matching",
         "tags": [
-          "hangouts"
+          "L2 — hangouts et matching"
         ]
       }
     },
-    "/hangouts/{hangout_id}/match": {
+    "/api/v1/hangouts/{hangout_id}/respond": {
       "post": {
-        "description": "« Créneau commun trouvé ». Ne prend en compte que les participant·es qui ont\naccepté (le créateur compris) ; les invitations en attente sont ignorées.\nSi le hangout a une fenêtre Début/Fin, les créneaux y sont limités.",
-        "operationId": "match_hangout_hangouts__hangout_id__match_post",
+        "description": "Accepter, décliner ou « peut-être ». On peut changer d'avis tant que le hangout n'est ni\nannulé ni terminé ; `maybe` après un refus annule la réponse.",
+        "operationId": "respond_api_v1_hangouts__hangout_id__respond_post",
         "parameters": [
           {
             "in": "path",
@@ -1058,22 +2475,521 @@
             "schema": {
               "format": "uuid",
               "title": "Hangout Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Respond"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hangout"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Respond",
+        "tags": [
+          "L2 — hangouts et matching"
+        ]
+      }
+    },
+    "/api/v1/i/{token}/respond": {
+      "post": {
+        "description": "Réponse depuis la page web, sans compte. Limité par adresse IP et par lien.",
+        "operationId": "respond_without_account_api_v1_i__token__respond_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Respond"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Respond Without Account",
+        "tags": [
+          "L3 — invitations"
+        ]
+      }
+    },
+    "/api/v1/invites/claim": {
+      "post": {
+        "description": "Après l'installation : la place réservée par le lien devient la mienne.",
+        "operationId": "claim_api_v1_invites_claim_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteClaim"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Hangout"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Claim",
+        "tags": [
+          "L3 — invitations"
+        ]
+      }
+    },
+    "/api/v1/location/shares": {
+      "post": {
+        "description": "Partage ma position avec des ami·es acceptés, de 15 min à 4 h. Ils et elles reçoivent un push.",
+        "operationId": "start_share_api_v1_location_shares_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocationShareOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Start Share",
+        "tags": [
+          "L4 — improvisé"
+        ]
+      }
+    },
+    "/api/v1/location/shares/{share_id}": {
+      "delete": {
+        "operationId": "stop_share_api_v1_location_shares__share_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "share_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Share Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Stop Share",
+        "tags": [
+          "L4 — improvisé"
+        ]
+      }
+    },
+    "/api/v1/matching/preview": {
+      "post": {
+        "description": "Créneau commun calculé sur les disponibilités générales, pendant la saisie du formulaire.",
+        "operationId": "preview_api_v1_matching_preview_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatchingPreview"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatchingResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Preview",
+        "tags": [
+          "Agenda (proposé)",
+          "L2 — hangouts et matching"
+        ]
+      }
+    },
+    "/api/v1/me/availability": {
+      "get": {
+        "operationId": "get_my_availability_api_v1_me_availability_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "From",
               "type": "string"
             }
           },
           {
             "in": "query",
-            "name": "duration_minutes",
-            "required": false,
+            "name": "to",
+            "required": true,
             "schema": {
-              "default": 60,
-              "maximum": 720,
-              "minimum": 15,
-              "title": "Duration Minutes",
-              "type": "integer"
+              "format": "date-time",
+              "title": "To",
+              "type": "string"
             }
           }
         ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AvailabilityOut"
+                  },
+                  "title": "Response Get My Availability Api V1 Me Availability Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get My Availability",
+        "tags": [
+          "Agenda (proposé)"
+        ]
+      },
+      "put": {
+        "description": "Remplace tout ce qui était dans [from, to[ ; ce qui déborde de la période est conservé.",
+        "operationId": "put_my_availability_api_v1_me_availability_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WeekAvailability"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Put My Availability",
+        "tags": [
+          "Agenda (proposé)"
+        ]
+      }
+    },
+    "/api/v1/purchases/verify": {
+      "post": {
+        "description": "Débloque #Ensemble.\n\n- `physical_code` : code imprimé dans la version physique (`ENSEMBLE_CODES`), utilisable une fois.\n- `store_receipt` : la vérification serveur des reçus App Store / Google Play demande des\n  identifiants de magasin ; tant qu'ils ne sont pas configurés, la route répond 501.",
+        "operationId": "verify_purchase_api_v1_purchases_verify_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseVerify"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Verify Purchase",
+        "tags": [
+          "L6 — #Ensemble"
+        ]
+      }
+    },
+    "/api/v1/users/me": {
+      "delete": {
+        "description": "Suppression logique : le compte est inaccessible tout de suite, les sessions sont révoquées,\net `scripts/purge_deleted.py` efface les données au bout de 30 jours.",
+        "operationId": "delete_me_api_v1_users_me_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Delete Me",
+        "tags": [
+          "L1 — comptes et ami·es"
+        ]
+      },
+      "get": {
+        "operationId": "get_me_api_v1_users_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Get Me",
+        "tags": [
+          "L1 — comptes et ami·es"
+        ]
+      },
+      "patch": {
+        "operationId": "patch_me_api_v1_users_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MePatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Me"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "summary": "Patch Me",
+        "tags": [
+          "L1 — comptes et ami·es"
+        ]
+      }
+    },
+    "/api/v1/users/me/export": {
+      "get": {
+        "description": "Toutes mes données personnelles, en JSON.",
+        "operationId": "export_me_api_v1_users_me_export_get",
         "responses": {
           "200": {
             "content": {
@@ -1082,144 +2998,40 @@
               }
             },
             "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
           }
         },
         "security": [
           {
-            "OAuth2PasswordBearer": []
+            "HTTPBearer": []
           }
         ],
-        "summary": "Match Hangout",
+        "summary": "Export Me",
         "tags": [
-          "hangouts"
+          "L1 — comptes et ami·es"
         ]
       }
     },
-    "/hangouts/{hangout_id}/participants": {
-      "post": {
-        "description": "Le créateur invite un·e utilisateur·rice inscrit·e via son numéro.",
-        "operationId": "add_participant_hangouts__hangout_id__participants_post",
+    "/api/v1/ws/location": {
+      "get": {
         "parameters": [
           {
-            "in": "path",
-            "name": "hangout_id",
+            "in": "query",
+            "name": "token",
             "required": true,
             "schema": {
-              "format": "uuid",
-              "title": "Hangout Id",
               "type": "string"
             }
           }
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ParticipantAdd"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HangoutOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
+          "101": {
+            "description": "Protocole basculé en WebSocket"
           }
         },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
-        "summary": "Add Participant",
+        "security": [],
+        "summary": "WebSocket des positions autorisées",
         "tags": [
-          "hangouts"
-        ]
-      }
-    },
-    "/hangouts/{hangout_id}/respond": {
-      "post": {
-        "description": "Boutons « Accepter » / « Indisponible ». On peut changer d'avis tant que\nle hangout n'est pas confirmé.",
-        "operationId": "respond_to_invitation_hangouts__hangout_id__respond_post",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "hangout_id",
-            "required": true,
-            "schema": {
-              "format": "uuid",
-              "title": "Hangout Id",
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InvitationResponse"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HangoutOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "security": [
-          {
-            "OAuth2PasswordBearer": []
-          }
-        ],
-        "summary": "Respond To Invitation",
-        "tags": [
-          "hangouts"
+          "L4 — improvisé"
         ]
       }
     },
@@ -1236,90 +3048,33 @@
             "description": "Successful Response"
           }
         },
-        "summary": "Health Check"
+        "summary": "Health Check",
+        "tags": [
+          "Infra"
+        ]
       }
     },
-    "/login": {
-      "post": {
-        "operationId": "login_login_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserLogin"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Token"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Login"
-      }
-    },
-    "/me": {
+    "/i/{token}": {
       "get": {
-        "description": "Profil de l'utilisateur connecté.",
-        "operationId": "me_me_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/UserOut"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "security": [
+        "description": "Page publique de l'invitation : détails du hangout et réponse sans compte.",
+        "operationId": "invite_page_i__token__get",
+        "parameters": [
           {
-            "OAuth2PasswordBearer": []
+            "in": "path",
+            "name": "token",
+            "required": true,
+            "schema": {
+              "title": "Token",
+              "type": "string"
+            }
           }
         ],
-        "summary": "Me"
-      }
-    },
-    "/register": {
-      "post": {
-        "operationId": "register_register_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UserCreate"
-              }
-            }
-          },
-          "required": true
-        },
         "responses": {
           "200": {
             "content": {
-              "application/json": {
+              "text/html": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserOut"
+                  "type": "string"
                 }
               }
             },
@@ -1336,7 +3091,10 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Register"
+        "summary": "Invite Page",
+        "tags": [
+          "L3 — invitations"
+        ]
       }
     }
   },
