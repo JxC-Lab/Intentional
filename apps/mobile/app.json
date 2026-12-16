@@ -49,7 +49,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "output": "single"
+      "output": "single",
+      "name": "Intentional",
+      "shortName": "Intentional",
+      "lang": "fr",
+      "backgroundColor": "#F4F4F4"
     },
     "plugins": [
       "expo-router",
