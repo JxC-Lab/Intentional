@@ -5,12 +5,14 @@ import { useEvents, useFriends, useHangouts, useMe } from '@/api/hooks'
 import type { Hangout } from '@/api/types'
 import { ClockIcon } from '@/components/icons'
 import { Photo } from '@/components/Photo'
-import { Avatar, Body, Card, CreamSegmented, EmptyState, ErrorState, Loading, Screen, SectionLabel } from '@/components/ui'
+import { Avatar, Body, Card, CreamSegmented, ErrorState, Loading, Screen, SectionLabel } from '@/components/ui'
 import { layout, Txt, useTheme } from '@/design-system'
 import { EventCard, InvitationCard } from '@/features/feed/CoverCard'
 import { useNearby } from '@/features/feed/useNearby'
 import { displayStart, isReceived, myParticipation, upcoming } from '@/features/hangouts/model'
 import { HomeHeader } from '@/features/nav/HomeHeader'
+import { isFirstRun } from '@/features/onboarding/model'
+import { StartHome } from '@/features/onboarding/StartHome'
 import { formatSlot, strings, t } from '@/i18n'
 
 type Tab = 'hangouts' | 'events'
@@ -41,7 +43,10 @@ function UpcomingCard({ h, meId }: { h: Hangout; meId: string }) {
   )
 }
 
-/** Accueil (v2): Hangout / Évènements, « À venir » carousel, then invitations or nearby events. */
+/**
+ * Accueil (v2): Hangout / Évènements, « À venir » carousel, then invitations or nearby events.
+ * Until I take part in a first hangout, the Hangout tab is the first-launch home (`StartHome`).
+ */
 export default function Home() {
   const me = useMe()
   const hangouts = useHangouts()
@@ -55,7 +60,7 @@ export default function Home() {
     if (hangouts.isError || me.isError) return <ErrorState onRetry={() => { void hangouts.refetch(); void me.refetch() }} />
     if (!hangouts.data || !me.data) return <Loading />
     const meId = me.data.id
-    if (tab === 'hangouts' && hangouts.data.length === 0) return <EmptyState>{strings.list.empty}</EmptyState>
+    const firstRun = isFirstRun(hangouts.data, meId)
 
     const next = upcoming(hangouts.data, meId)
     const received = hangouts.data.filter(h => isReceived(h, meId) && h.status !== 'cancelled')
@@ -77,7 +82,9 @@ export default function Home() {
           options={[{ value: 'hangouts', label: strings.home.hangouts }, { value: 'events', label: strings.home.events }]}
         />
 
-        {tab === 'hangouts' ? (
+        {tab === 'hangouts' && firstRun ? (
+          <StartHome me={me.data} friends={friends.data ?? []} hangouts={hangouts.data} events={events.data} />
+        ) : tab === 'hangouts' ? (
           <>
             {next.length ? (
               <>

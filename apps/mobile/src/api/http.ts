@@ -73,6 +73,8 @@ export class HttpApi implements IntentionalApi {
   exportMe: IntentionalApi['exportMe'] = () => this.request('GET', '/users/me/export')
   matchContacts: IntentionalApi['matchContacts'] = hashes => this.request('POST', '/contacts/match', { phone_hashes: hashes })
   getFriends: IntentionalApi['getFriends'] = () => this.request('GET', '/friends')
+  requestFriend: IntentionalApi['requestFriend'] = (userId, circle) => this.request('POST', '/friends/requests', { user_id: userId, ...(circle ? { circle } : {}) })
+  answerFriendRequest: IntentionalApi['answerFriendRequest'] = (userId, body) => this.request('PATCH', `/friends/requests/${userId}`, body)
 
   listHangouts: IntentionalApi['listHangouts'] = params => this.request('GET', `/hangouts${params?.status ? `?status=${params.status}` : ''}`)
   getHangout: IntentionalApi['getHangout'] = id => this.request('GET', `/hangouts/${id}`)

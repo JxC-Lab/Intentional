@@ -1,6 +1,7 @@
 /**
- * Agenda (handoff v2 §5.9): a week of four time slots per day, my availability, and how many of the
- * selected friends are free on each slot. Pure functions, shared by the screen, the mock API and tests.
+ * Agenda (handoff v2 §5.9): my availability as time ranges, day by day and to the quarter hour, and a
+ * friends grid of four slots per day showing how many of the selected friends are free on each slot.
+ * Pure functions, shared by the screen, the mock API and tests.
  *
  * Friends only ever expose free/busy intervals (`GET /friends/availability`), never their calendar.
  */
@@ -64,10 +65,49 @@ export function subtract(intervals: readonly Interval[], [cs, ce]: Interval): In
   return out
 }
 
-/** Tapping a slot in « Mes dispos »: frees it entirely if I was free, otherwise marks it busy. */
-export function toggleSlot(mine: readonly Interval[], slot: Interval): Interval[] {
-  return isFree(mine, slot) ? subtract(mine, slot) : merge([...mine, slot])
+// ------------------------------------------------------------------ « Mes dispos »: time ranges
+
+/** A range within one day, in minutes since midnight (1440 = midnight at the end of the day). */
+export type Range = readonly [number, number]
+
+/** Ranges are set to the quarter hour, between 06:00 and midnight. */
+export const STEP_MINUTES = 15
+export const DAY_FIRST_MINUTE = 6 * 60
+export const DAY_LAST_MINUTE = 24 * 60
+/** Range proposed when adding one (the mockup's default). */
+export const DEFAULT_RANGE: Range = [18 * 60, 21 * 60]
+/** One-tap presets: the four slots of the friends grid. */
+export const PRESETS: Range[] = SLOTS.map(s => [s.from[0] * 60 + s.from[1], s.to[0] * 60 + s.to[1]])
+
+export const clampMinute = (m: number) => Math.max(DAY_FIRST_MINUTE, Math.min(DAY_LAST_MINUTE, m))
+
+/** 1110 → « 18:30 » (1440 → « 24:00 »). */
+export const formatMinute = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+
+/** The date at `minute` (since midnight) of day `day` of the week; 1440 is midnight of the next day. */
+export function atMinute(week: Date, day: number, minute: number): Date {
+  const d = dayOf(week, day)
+  d.setHours(Math.floor(minute / 60), minute % 60, 0, 0)
+  return d
 }
+
+/** My free ranges on day `day` of the week, merged and clipped to that day. */
+export function dayRanges(mine: readonly Interval[], week: Date, day: number): Range[] {
+  const start = dayOf(week, day)
+  const end = dayOf(week, day + 1)
+  const minute = (d: Date) => (d.getTime() >= end.getTime() ? DAY_LAST_MINUTE : d.getHours() * 60 + d.getMinutes())
+  return intersect(merge(mine), [[start, end]]).map(([s, e]): Range => [minute(s), minute(e)]).filter(([s, e]) => s < e)
+}
+
+const toInterval = (week: Date, day: number, [from, to]: Range): Interval => [atMinute(week, day, from), atMinute(week, day, to)]
+
+/** Adds a range to my availability (overlapping or touching ranges are merged). */
+export const addRange = (mine: readonly Interval[], week: Date, day: number, range: Range): Interval[] =>
+  merge([...mine, toInterval(week, day, range)])
+
+/** Removes a range from my availability. */
+export const removeRange = (mine: readonly Interval[], week: Date, day: number, range: Range): Interval[] =>
+  subtract(mine, toInterval(week, day, range))
 
 export interface CellState {
   /** Selected friends free on this slot. */
@@ -83,12 +123,15 @@ export function cellState(mine: readonly Interval[], friends: Record<string, rea
 }
 
 /**
- * Parameters passed to `/create` by « Proposer ce créneau »: the slot's proposed start (ISO) and the
- * selected friends who are free on it.
+ * Parameters passed to `/create` by « Proposer ce créneau »: a start (ISO) and the selected friends who
+ * are free on the slot. The start is when my own range begins inside the slot (« 18:30 » if I said
+ * 18:30 – 22:00), otherwise the slot's usual hour.
  */
-export function proposal(week: Date, day: number, slot: SlotIndex, friends: Record<string, readonly Interval[]>, selected: readonly string[]) {
+export function proposal(week: Date, day: number, slot: SlotIndex, friends: Record<string, readonly Interval[]>, selected: readonly string[], mine: readonly Interval[] = []) {
   const range = slotInterval(week, day, slot)
-  const start = at(dayOf(week, day), SLOTS[slot].propose)
+  const minFree = MIN_FREE_MINUTES * 60_000
+  const own = intersect(merge(mine), [range]).find(([s, e]) => e.getTime() - s.getTime() >= minFree)
+  const start = own ? own[0] : at(dayOf(week, day), SLOTS[slot].propose)
   const invitees = selected.filter(id => isFree(friends[id] ?? [], range))
   return { start: start.toISOString(), invitees: invitees.join(',') }
 }

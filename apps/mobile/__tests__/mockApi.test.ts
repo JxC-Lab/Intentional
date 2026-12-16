@@ -106,3 +106,28 @@ test('agenda: my week is replaced, friends only expose free/busy intervals', asy
 
   await expect(a.putMyAvailability({ ...range, slots: [{ slot_start: range.to, slot_end: new Date(sunday.getTime() + 3_600_000).toISOString() }] })).rejects.toMatchObject({ status: 422 })
 })
+
+test('a number other than the demo one opens a new, empty account', async () => {
+  const api = new MockApi(0)
+  await api.verifyOtp('+33700000042', '123456')
+  const me = await api.getMe()
+  expect(me.display_name).toBe('Membre 42')
+  expect(await api.getFriends()).toEqual([])
+  expect(await api.listHangouts()).toEqual([])
+  // Back to the demo number: Jordan's account, every mockup filled in.
+  await api.verifyOtp('+33612345678', '123456')
+  expect((await api.getMe()).display_name).toBe('Jordan')
+})
+
+test('friend requests: pending first, and only friends can be invited', async () => {
+  const api = new MockApi(0)
+  await api.verifyOtp('+33700000042', '123456')
+  const f = await api.requestFriend('u-chloe')
+  expect(f.status).toBe('pending')
+  await expect(api.requestFriend('u-chloe')).rejects.toMatchObject({ code: 'already_requested' })
+  const now = Date.now()
+  const window = { search_from: new Date(now + 86_400_000).toISOString(), search_to: new Date(now + 3 * 86_400_000).toISOString() }
+  await expect(api.createHangout({ title: 'Café', duration_min: 60, ...window, invitee_ids: ['u-chloe'] })).rejects.toMatchObject({ code: 'not_a_friend' })
+  await api.answerFriendRequest('u-chloe', { status: 'accepted' })
+  expect((await api.createHangout({ title: 'Café', duration_min: 60, ...window, invitee_ids: ['u-chloe'] })).participants).toHaveLength(2)
+})

@@ -3,15 +3,18 @@ import { useMemo, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { useFriends, useFriendsAvailability, useMe, useMyAvailability, useSaveMyAvailability } from '@/api/hooks'
 import type { Availability } from '@/api/types'
-import { Avatar, Body, Card, CreamSegmented, ErrorState, Loading, PrimaryButton, Screen, SectionLabel, StatusPill, Tap } from '@/components/ui'
+import { Sheet } from '@/components/Sheet'
+import { Avatar, Body, Card, CreamSegmented, ErrorState, Loading, Pill, PrimaryButton, Screen, SectionLabel, StatusPill, Tap } from '@/components/ui'
 import { createStyles, layout, Txt, useTheme, type Palette } from '@/design-system'
 import { HomeHeader } from '@/features/nav/HomeHeader'
-import { formatDayMonth, formatWeekday, strings, t } from '@/i18n'
-import { cellState, dayOf, isFree, proposal, slotInterval, toggleSlot, weekRange, weekStart, type SlotIndex } from '@/lib/agenda'
+import { formatDayMonth, formatDuration, formatLongDay, formatWeekday, strings, t } from '@/i18n'
+import { addRange, cellState, clampMinute, dayOf, dayRanges, DEFAULT_RANGE, formatMinute, isFree, PRESETS, proposal, removeRange, slotInterval, STEP_MINUTES, weekRange, weekStart, type Range, type SlotIndex } from '@/lib/agenda'
 import type { Interval } from '@/lib/matching'
 
 type Mode = 'me' | 'friends'
 type Picked = { day: number; slot: SlotIndex } | null
+/** The « Ajouter un créneau » sheet: the day, then the range being set. */
+type Adding = { day: number; from: number; to: number } | null
 
 const DAYS = [0, 1, 2, 3, 4, 5, 6]
 const SLOT_INDEXES: SlotIndex[] = [0, 1, 2, 3]
@@ -19,8 +22,9 @@ const toIntervals = (slots: Availability[] | undefined): Interval[] => (slots ??
 const toSlots = (intervals: Interval[]): Availability[] => intervals.map(([s, e]) => ({ slot_start: s.toISOString(), slot_end: e.toISOString() }))
 
 /**
- * « Mon agenda » (handoff v2 §5.9): set my availability, compare it with friends' free/busy slots,
- * then propose a slot to `/create`. Data: PROPOSED `/me/availability` and `/friends/availability`.
+ * « Mon agenda » (handoff v2 §5.9): set my availability as time ranges, day by day and to the quarter
+ * hour; compare it with friends' free/busy slots; then propose a slot to `/create`.
+ * Data: PROPOSED `/me/availability` and `/friends/availability`.
  */
 export default function Agenda() {
   const s = useStyles()
@@ -31,6 +35,7 @@ export default function Agenda() {
   const [weekOffset, setWeekOffset] = useState(0)
   const [chosen, setChosen] = useState<string[] | null>(null)
   const [picked, setPicked] = useState<Picked>(null)
+  const [adding, setAdding] = useState<Adding>(null)
 
   const week = useMemo(() => weekStart(new Date(), weekOffset), [weekOffset])
   const people = (friends.data ?? []).filter(f => f.status === 'accepted')
@@ -48,14 +53,12 @@ export default function Agenda() {
   const shiftWeek = (delta: number) => { setWeekOffset(weekOffset + delta); setPicked(null) }
   const toggleFriend = (id: string) => { setChosen(selected.includes(id) ? selected.filter(x => x !== id) : [...selected, id]); setPicked(null) }
 
-  const tapCell = (day: number, slot: SlotIndex) => {
-    if (view === 'me') {
-      const [from, to] = weekRange(week)
-      const next = toggleSlot(myIntervals, slotInterval(week, day, slot)).filter(([st, en]) => st < to && en > from)
-      save.mutate(toSlots(next))
-    } else {
-      setPicked(picked?.day === day && picked.slot === slot ? null : { day, slot })
-    }
+  const tapCell = (day: number, slot: SlotIndex) => setPicked(picked?.day === day && picked.slot === slot ? null : { day, slot })
+
+  /** Saves the week, keeping only what lies inside it. */
+  const saveWeek = (next: Interval[]) => {
+    const [from, to] = weekRange(week)
+    save.mutate(toSlots(next.filter(([st, en]) => st < to && en > from)))
   }
 
   const cell = (day: number, slot: SlotIndex) => {
@@ -65,26 +68,17 @@ export default function Agenda() {
     let bg: keyof Palette = 'surfaceInset'
     let fg: keyof Palette = 'accent'
     let text = ''
-    let label: string
-    let selectedCell = false
-    if (view === 'me') {
-      const free = isFree(myIntervals, range)
-      if (free) { bg = 'accent'; fg = 'onAccent'; text = '✓' }
-      label = t(strings.agenda.cellMine, { day: dayLabel, slot: slotLabel, state: free ? strings.status.available : strings.agenda.legendBusy })
-    } else {
-      const st = cellState(myIntervals, friendIntervals, selected, range)
-      if (st.all) { bg = 'accent'; fg = 'onAccent'; text = '★' }
-      else if (st.count) { bg = 'cream'; text = String(st.count) }
-      selectedCell = picked?.day === day && picked.slot === slot
-      label = st.all ? t(strings.agenda.cellAll, { day: dayLabel, slot: slotLabel }) : t(strings.agenda.cellFriends, { day: dayLabel, slot: slotLabel, count: st.count, total: selected.length })
-    }
+    const st = cellState(myIntervals, friendIntervals, selected, range)
+    if (st.all) { bg = 'accent'; fg = 'onAccent'; text = '★' }
+    else if (st.count) { bg = 'cream'; text = String(st.count) }
+    const selectedCell = picked?.day === day && picked.slot === slot
+    const label = st.all ? t(strings.agenda.cellAll, { day: dayLabel, slot: slotLabel }) : t(strings.agenda.cellFriends, { day: dayLabel, slot: slotLabel, count: st.count, total: selected.length })
     return (
       <Tap
         key={day}
         onPress={() => tapCell(day, slot)}
         hitSlop={{ top: 5, bottom: 5 }}
-        accessibilityRole={view === 'me' ? 'checkbox' : 'button'}
-        accessibilityState={view === 'me' ? { checked: text === '✓' } : { selected: selectedCell }}
+        accessibilityState={{ selected: selectedCell }}
         accessibilityLabel={label}
         style={[s.cell, { backgroundColor: colors[bg] }, selectedCell && { borderWidth: 2, borderColor: colors.text }]}
       >
@@ -93,9 +87,105 @@ export default function Agenda() {
     )
   }
 
-  const legend = view === 'me'
-    ? [{ bg: colors.accent, label: strings.agenda.legendFree }, { bg: colors.surfaceInset, label: strings.agenda.legendBusy }]
-    : [{ bg: colors.accent, label: strings.agenda.legendAll }, { bg: colors.cream, label: strings.agenda.legendCount }, { bg: colors.surfaceInset, label: strings.agenda.legendNone }]
+  const legend = [{ bg: colors.accent, label: strings.agenda.legendAll }, { bg: colors.cream, label: strings.agenda.legendCount }, { bg: colors.surfaceInset, label: strings.agenda.legendNone }]
+
+  /** « Mes dispos »: one row per day, my ranges as chips (✕ removes), « + Ajouter » opens the sheet. */
+  const myDays = () => (
+    <Card padding={{ v: 2, h: 14 }} style={{ marginBottom: 14 }}>
+      {DAYS.map(d => {
+        const date = dayOf(week, d)
+        const ranges = dayRanges(myIntervals, week, d)
+        return (
+          <View key={d} style={[s.dayRow, d < DAYS.length - 1 && s.separator]}>
+            <View style={s.dayCol} accessible accessibilityLabel={formatLongDay(date)}>
+              <Txt size={10} weight="600" color="textMuted" maxFontSizeMultiplier={1.2}>{formatWeekday(date)}</Txt>
+              <Txt size={15} weight="700" maxFontSizeMultiplier={1.2}>{date.getDate()}</Txt>
+            </View>
+            <View style={s.chips}>
+              {ranges.map(r => {
+                const label = t(strings.agenda.range, { from: formatMinute(r[0]), to: formatMinute(r[1]) })
+                return (
+                  <View key={r[0]} style={s.chip}>
+                    <Txt size={13} weight="600" color="onAccent">{label}</Txt>
+                    <Tap
+                      onPress={() => saveWeek(removeRange(myIntervals, week, d, r))}
+                      accessibilityLabel={t(strings.agenda.remove, { range: label, day: formatLongDay(date) })}
+                      hitSlop={4}
+                      style={s.chipRemove}
+                    >
+                      <Txt size={13} weight="700" color="onAccentSoft">✕</Txt>
+                    </Tap>
+                  </View>
+                )
+              })}
+              {ranges.length === 0 ? <Txt size={13} color="textMuted">{strings.agenda.notFree}</Txt> : null}
+              <Tap
+                onPress={() => setAdding({ day: d, from: DEFAULT_RANGE[0], to: DEFAULT_RANGE[1] })}
+                accessibilityLabel={t(strings.agenda.addFor, { day: formatLongDay(date) })}
+                style={s.add}
+              >
+                <Txt size={12} weight="700" color="accent">{strings.agenda.add}</Txt>
+              </Tap>
+            </View>
+          </View>
+        )
+      })}
+    </Card>
+  )
+
+  /** « Ajouter un créneau »: presets, then start and end to the quarter hour. */
+  const addSheet = () => {
+    const a = adding
+    const invalid = !a || a.to <= a.from
+    const set = (patch: Partial<NonNullable<Adding>>) => a && setAdding({ ...a, ...patch })
+    const stepper = (label: string, key: 'from' | 'to') => {
+      const v = a?.[key] ?? 0
+      return (
+        <View key={key} style={s.stepper}>
+          <Txt size={11} weight="600" color="textMuted">{label}</Txt>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 2 }}>
+            <Tap onPress={() => set({ [key]: clampMinute(v - STEP_MINUTES) })} accessibilityLabel={t(strings.agenda.earlier, { label })} style={s.stepBtn}>
+              <Txt size={18} weight="700" color="accent">−</Txt>
+            </Tap>
+            <Txt size={20} weight="700" style={{ minWidth: 62, textAlign: 'center', fontVariant: ['tabular-nums'] }} accessibilityLiveRegion="polite">{formatMinute(v)}</Txt>
+            <Tap onPress={() => set({ [key]: clampMinute(v + STEP_MINUTES) })} accessibilityLabel={t(strings.agenda.later, { label })} style={s.stepBtn}>
+              <Txt size={18} weight="700" color="accent">+</Txt>
+            </Tap>
+          </View>
+        </View>
+      )
+    }
+    const preset = (r: Range, i: number) => {
+      const hour = (m: number) => (m % 60 ? formatMinute(m) : `${m / 60} h`)
+      return <Pill key={i} label={`${strings.agenda.slots[i]} · ${hour(r[0])}–${hour(r[1])}`} on={!!a && a.from === r[0] && a.to === r[1]} onPress={() => set({ from: r[0], to: r[1] })} size={12} />
+    }
+    return (
+      <Sheet
+        visible={!!a}
+        title={a ? t(strings.agenda.sheetTitle, { day: formatLongDay(dayOf(week, a.day)) }) : ''}
+        onClose={() => setAdding(null)}
+      >
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>{PRESETS.map(preset)}</View>
+        <View style={{ flexDirection: 'row', gap: 10 }}>
+          {stepper(strings.agenda.start, 'from')}
+          {stepper(strings.agenda.end, 'to')}
+        </View>
+        <Txt size={12} color="textMuted" style={{ textAlign: 'center' }} accessibilityLiveRegion="polite">
+          {invalid || !a ? strings.agenda.invalidRange : t(strings.agenda.rangeHint, { from: formatMinute(a.from), to: formatMinute(a.to), duration: formatDuration(a.to - a.from) })}
+        </Txt>
+        <PrimaryButton
+          block
+          label={strings.agenda.save}
+          disabled={invalid}
+          onPress={() => {
+            if (!a || invalid) return
+            saveWeek(addRange(myIntervals, week, a.day, [a.from, a.to]))
+            setAdding(null)
+          }}
+        />
+      </Sheet>
+    )
+  }
 
   const pickedPanel = () => {
     if (view !== 'friends' || !picked) return null
@@ -120,7 +210,7 @@ export default function Agenda() {
         <PrimaryButton
           block
           label={strings.agenda.propose}
-          onPress={() => router.push({ pathname: '/create', params: proposal(week, picked.day, picked.slot, friendIntervals, selected) })}
+          onPress={() => router.push({ pathname: '/create', params: proposal(week, picked.day, picked.slot, friendIntervals, selected, myIntervals) })}
         />
       </>
     )
@@ -174,6 +264,8 @@ export default function Agenda() {
           {t(strings.agenda.week, { date: formatDayMonth(week) })}
         </SectionLabel>
 
+        {view === 'me' ? myDays() : (
+        <>
         <Card padding={{ v: 12, h: 10 }} style={{ gap: 5 }}>
           <View style={s.row}>
             <View style={s.labelCol} />
@@ -200,6 +292,8 @@ export default function Agenda() {
             </View>
           ))}
         </View>
+        </>
+        )}
 
         {view === 'me' ? (
           <View style={s.hint}><Txt size={12} color="textSecondary">{strings.agenda.hint}</Txt></View>
@@ -214,6 +308,7 @@ export default function Agenda() {
     <Screen>
       <HomeHeader />
       {body()}
+      {addSheet()}
     </Screen>
   )
 }
@@ -228,5 +323,13 @@ const useStyles = createStyles(c => ({
   swatch: { width: 12, height: 12, borderRadius: 3, borderWidth: 1, borderColor: c.inactive },
   hint: { backgroundColor: c.cream, borderRadius: 14, paddingVertical: 12, paddingHorizontal: 14 },
   personRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 9 },
+  dayRow: { flexDirection: 'row', gap: 12, alignItems: 'flex-start', paddingVertical: 11 },
+  dayCol: { width: 52, paddingTop: 5 },
+  chips: { flex: 1, flexDirection: 'row', flexWrap: 'wrap', gap: 6, alignItems: 'center', minWidth: 0 },
+  chip: { flexDirection: 'row', alignItems: 'center', backgroundColor: c.accent, borderRadius: 12, paddingLeft: 11, paddingRight: 2, minHeight: 32 },
+  chipRemove: { width: 30, height: 32, alignItems: 'center', justifyContent: 'center' },
+  add: { backgroundColor: c.cream, borderRadius: 12, height: 32, paddingHorizontal: 12, justifyContent: 'center' },
+  stepper: { flex: 1, backgroundColor: c.surfaceInset, borderRadius: 14, paddingVertical: 10, paddingHorizontal: 6, alignItems: 'center', gap: 4 },
+  stepBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' },
   separator: { borderBottomWidth: 1, borderBottomColor: c.surfaceInset },
 }))

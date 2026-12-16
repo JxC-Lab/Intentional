@@ -67,6 +67,8 @@ function RootNavigator() {
         </Stack.Protected>
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="welcome/profile" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="welcome/friends" />
           <Stack.Screen name="chat/[id]" />
           <Stack.Screen name="ensemble/[id]" options={{ presentation: 'fullScreenModal' }} />
         </Stack.Protected>

@@ -3,7 +3,8 @@ import { api } from '@/api'
 import type { MockApi } from '@/api/mock/MockApi'
 import { seed } from '@/api/mock/seed'
 import { tokenStore } from '@/api/tokenStore'
-import { strings, t } from '@/i18n'
+import { formatLongDay, strings, t } from '@/i18n'
+import { dayOf, weekStart } from '@/lib/agenda'
 
 jest.setTimeout(20_000)
 const opts = { timeout: 5000 }
@@ -60,4 +61,40 @@ test('Agenda: friends view, pick a ★ slot and propose it', async () => {
   fireEvent.press(stars[0]!)
   fireEvent.press(await screen.findByText(strings.agenda.propose, {}, opts))
   expect(await screen.findByText(strings.create.submit, {}, opts)).toBeTruthy()
+})
+
+test('first launch: a new number goes through « Ton profil », « Retrouve tes ami·es », then the checklist', async () => {
+  renderRouter('./src/app', { initialUrl: '/login' })
+  fireEvent.changeText(await screen.findByLabelText(strings.auth.phoneLabel, {}, opts), '07 00 00 00 42')
+  fireEvent.press(screen.getByText(strings.auth.sendCode))
+  fireEvent.changeText(await screen.findByLabelText(strings.auth.codeTitle, {}, opts), '123456')
+  fireEvent.press(screen.getByText(strings.auth.verify))
+
+  expect(await screen.findByText(strings.welcome.profileTitle, {}, opts)).toBeTruthy()
+  fireEvent.changeText(screen.getByLabelText(strings.welcome.firstName), 'Alex')
+  fireEvent.press(screen.getByText(strings.welcome.next))
+
+  expect(await screen.findByText(strings.welcome.friendsTitle, {}, opts)).toBeTruthy()
+  fireEvent.press(screen.getByText(strings.welcome.allowContacts))
+  // Four people of the demo address book are on the app; ask Chloé.
+  fireEvent.press(await screen.findByLabelText(t(strings.welcome.addLabel, { name: 'Chloé' }), {}, opts))
+  expect(await screen.findByText(strings.welcome.requested, {}, opts)).toBeTruthy()
+  fireEvent.press(screen.getByText(strings.welcome.continue))
+
+  expect(await screen.findByText(t(strings.welcome.hello, { name: 'Alex' }), {}, opts)).toBeTruthy()
+  expect(screen.getByText(strings.welcome.startTitle.toUpperCase())).toBeTruthy()
+  expect(screen.getByText(t(strings.welcome.startCount, { done: 1 }))).toBeTruthy()
+  expect(screen.getByText(strings.welcome.pending)).toBeTruthy()
+})
+
+test('Agenda: add a range on a free day, to the quarter hour', async () => {
+  await tokenStore.set({ access_token: 'a', refresh_token: 'r' })
+  renderRouter('./src/app', { initialUrl: '/profile/agenda' })
+  // Jordan is not free on Wednesdays in the seed.
+  const wednesday = formatLongDay(dayOf(weekStart(new Date()), 2))
+  fireEvent.press(await screen.findByLabelText(t(strings.agenda.addFor, { day: wednesday }), {}, opts))
+  fireEvent.press(await screen.findByLabelText(t(strings.agenda.later, { label: strings.agenda.start }), {}, opts))
+  expect(screen.getByText(t(strings.agenda.rangeHint, { from: '18:15', to: '21:00', duration: '2 h 45' }))).toBeTruthy()
+  fireEvent.press(screen.getByText(strings.agenda.save))
+  expect(await screen.findByText(t(strings.agenda.range, { from: '18:15', to: '21:00' }), {}, opts)).toBeTruthy()
 })
