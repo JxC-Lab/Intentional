@@ -41,3 +41,4 @@ Les relecteurs sont attribués automatiquement par `.github/CODEOWNERS`. Les rè
 
 - **Backend** : Docker (`apps/api/Dockerfile`), sur Render avec **`apps/api` comme dossier racine**. Les migrations sont lancées au démarrage du conteneur.
 - **Front** : EAS Build / EAS Update depuis `apps/mobile`.
+- **Version web (PWA, mode démo)** : projet Vercel « intentional », déployé par `.github/workflows/web.yml` à chaque push sur `main` ou `feat/api-contract` (secret `VERCEL_TOKEN` requis). Sur iPhone : Safari › Partager › Sur l'écran d'accueil ; sur Android : Chrome › Installer l'application. Les données sont fictives et n'importe quel code à 6 chiffres permet de se connecter.
